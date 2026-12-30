@@ -7,8 +7,8 @@ public class PlayerViewMesh : MonoBehaviour
     private float viewRadial;
     [SerializeField]
     LayerMask targetLm;
-    // 分割数
-    private int segment = 180;
+    // 外周円弧の分割数（壁の角は ViewerGenarater 側で自動追加）
+    private int segment = 96;
     //private Mesh mesh;
 
     ViewerGenarater viewerGenarater;
@@ -20,9 +20,9 @@ public class PlayerViewMesh : MonoBehaviour
     {
         viewerGenarater = new(viewMesh, this.gameObject, targetLm, segment, viewRadial);
     }
-    private void Update()
+    private void LateUpdate()
     {
-        viewerGenarater?.CircleViewerUpdate(Vector3.one);
+        viewerGenarater?.CircleViewerUpdate(Vector3.up);
     }
     private void OnDestroy()
     {
