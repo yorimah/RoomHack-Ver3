@@ -58,7 +58,7 @@ public class TurretGunShotState : IEnemyState
                 }
                 break;
             case ShotSection.shot:
-                if (enemy.NOWBULLET <= 0)
+                if (enemy.MAXBULLET > 0 && enemy.NOWBULLET <= 0)
                 {
                     enemy.ChangeState(EnemyStateType.Reload);
                     return;
@@ -76,7 +76,10 @@ public class TurretGunShotState : IEnemyState
                     // 射撃
                     bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, enemy.diffusionRate);
 
-                    enemy.NOWBULLET--;
+                    if (enemy.MAXBULLET > 0)
+                    {
+                        enemy.NOWBULLET--;
+                    }
                     shotSection++;
                 }
 
