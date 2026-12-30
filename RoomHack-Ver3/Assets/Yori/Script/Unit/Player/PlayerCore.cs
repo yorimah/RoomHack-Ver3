@@ -44,8 +44,11 @@ public class PlayerCore : MonoBehaviour, IDamageable
     public void Awake()
     {
         playerRigidBody = GetComponent<Rigidbody2D>();
-        MaxHitPoint = getHitPoint.MaxHitPoint;
-        NowHitPoint = getHitPoint.MaxHitPoint;
+        if (getHitPoint != null)
+        {
+            MaxHitPoint = getHitPoint.MaxHitPoint;
+            NowHitPoint = getHitPoint.NowHitPoint;
+        }
     }
 
     public void Start()
@@ -73,28 +76,45 @@ public class PlayerCore : MonoBehaviour, IDamageable
     public void HitDmg(int dmg, float hitStop)
     {
         setHitPoint.DamageHitPoint(dmg);
-        EffectManager.Instance.ActEffect_Num(dmg, this.transform.position, 1);
-
-        if (getHitPoint.NowHitPoint >= 0)
+        if (getHitPoint != null)
         {
-            if (hitDamegeLayer == 2)
+            NowHitPoint = getHitPoint.NowHitPoint;
+        }
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(dmg, this.transform.position, 1);
+        }
+
+        if (getHitPoint != null && getHitPoint.NowHitPoint >= 0)
+        {
+            if (hitDamegeLayer == 1 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 
     public void HackDmg(int dmg, float hitStop)
     {
         setHitPoint.DamageHitPoint(dmg);
-        if (getHitPoint.NowHitPoint >= 0)
+        if (getHitPoint != null)
         {
-            if (hitDamegeLayer == 2)
+            NowHitPoint = getHitPoint.NowHitPoint;
+        }
+        if (getHitPoint != null && getHitPoint.NowHitPoint >= 0)
+        {
+            if (hitDamegeLayer == 1 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 }

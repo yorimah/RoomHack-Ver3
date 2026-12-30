@@ -19,6 +19,11 @@ public class ViewerGenarater
     Vector3[] vertices;
     int[] triangles;
 
+    private const int DefaultHitBufferSize = 32;
+    private readonly RaycastHit2D[] hackHitBuffer = new RaycastHit2D[DefaultHitBufferSize];
+    private readonly int wallLayer;
+    private readonly ContactFilter2D hackContactFilter;
+
     /// <summary>
     /// 生成する視界のプレハブ、生成するオブジェクト、壁として認識するレイヤー、円の分割数、半径。
     /// 表示する視界一つにつき一つ生成すること
@@ -29,15 +34,22 @@ public class ViewerGenarater
     /// <param name="_segment"></param>
     /// <param name="_viewDistance"></param>
     public ViewerGenarater(GameObject viewerPrefab, GameObject _geneGameObject, LayerMask _targetLayerMask,
-        int _segment = 720, float _viewDistance = 20f)
+        int _segment = 180, float _viewDistance = 20f)
     {
         geneGameObject = _geneGameObject;
 
         targetLayerMask = _targetLayerMask;
 
-        segment = _segment;
+        segment = Mathf.Max(3, _segment);
 
         viewDistance = _viewDistance;
+
+        wallLayer = LayerMask.NameToLayer("Wall");
+        if (wallLayer < 0)
+        {
+            wallLayer = 7;
+        }
+        hackContactFilter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
 
         viewerObject = Object.Instantiate(viewerPrefab);
         viewerObject.gameObject.name = geneGameObject.name + ": Viewer";
@@ -76,12 +88,13 @@ public class ViewerGenarater
     {
         nowViewHackObjects.Clear();
 
-        if (mesh != null)
+        if (mesh != null && geneGameObject != null)
         {
             mesh.Clear();
 
+            Vector3 origin = geneGameObject.transform.position;
             // 中心は生成するオブジェクト
-            vertices[0] = geneGameObject.transform.position;
+            vertices[0] = origin;
             float halhAngle = viewerAngle * 0.5f;
 
             for (int i = 0; i <= segment; i++)
@@ -91,8 +104,7 @@ public class ViewerGenarater
                 Quaternion rot = Quaternion.AngleAxis(diffusionAngle, Vector3.forward);
                 Vector3 dir = rot * startRot;
 
-                RaycastHit2D wallHit = Physics2D.Raycast(geneGameObject.transform.position, dir,
-                    viewDistance, targetLayerMask);
+                RaycastHit2D wallHit = Physics2D.Raycast(origin, dir, viewDistance, targetLayerMask);
 
                 if (wallHit.collider != null)
                 {
@@ -102,15 +114,16 @@ public class ViewerGenarater
                 else
                 {
                     // 何もなければ円周上の点
-                    vertices[i + 1] = geneGameObject.transform.position + dir * viewDistance;
+                    vertices[i + 1] = origin + dir * viewDistance;
                 }
-                RaycastHit2D[] hackHits = Physics2D.RaycastAll(geneGameObject.transform.position, dir,
-                    viewDistance);
-                foreach (var hackHit in hackHits)
+
+                int hitCount = Physics2D.Raycast(origin, dir, hackContactFilter, hackHitBuffer, viewDistance);
+                for (int h = 0; h < hitCount; h++)
                 {
+                    var hackHit = hackHitBuffer[h];
                     if (hackHit.collider != null)
                     {
-                        if (hackHit.collider.gameObject.layer == 7)
+                        if (hackHit.collider.gameObject.layer == wallLayer)
                         {
                             if (hackHit.collider.TryGetComponent<IHackObject>(out var wallInhackObject))
                             {

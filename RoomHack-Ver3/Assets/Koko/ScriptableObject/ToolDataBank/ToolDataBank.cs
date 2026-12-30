@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 [CreateAssetMenu(menuName = "ToolData")]
 
@@ -38,7 +38,7 @@ public enum ToolTag
     Disruption,
     ClockReplication,
     RiotBurst,
-    NullWord,
+    NullWorld,
     Salvage,
     HotReload,
 }

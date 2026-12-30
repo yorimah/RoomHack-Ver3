@@ -89,6 +89,9 @@ public class ToolManager : MonoBehaviour
                 currentTarget.TryGetComponent<IHackObject>(out hackObj);
             }
 
+            // 選択インデックスを先に更新（1フレーム遅延防止）
+            toolUIController.SelectIndexCheck();
+
             // 手札チェック
             for (int i = 0; i < deckSystem.toolHand.Count; i++)
             {
@@ -152,7 +155,7 @@ public class ToolManager : MonoBehaviour
             ramUIDisp.willUseRam = 0;
         }
 
-        toolUIController.ToolUIControllerUpdate();
+        toolUIController.ToolUIControllerUpdate(true);
     }
 
 

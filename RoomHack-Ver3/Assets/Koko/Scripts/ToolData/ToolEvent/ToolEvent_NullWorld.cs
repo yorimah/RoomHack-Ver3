@@ -1,8 +1,8 @@
 using UnityEngine;
 
-public class ToolEvent_NullWord : ToolEventBase, IToolEvent_Time, IToolEvent_ToolManager
+public class ToolEvent_NullWorld : ToolEventBase, IToolEvent_Time, IToolEvent_ToolManager
 {
-    public override ToolTag thisToolTag { get; set; } = ToolTag.NullWord;
+    public override ToolTag thisToolTag { get; set; } = ToolTag.NullWorld;
 
 
     // IToolEvent_Time
@@ -18,7 +18,7 @@ public class ToolEvent_NullWord : ToolEventBase, IToolEvent_Time, IToolEvent_Too
     }
 
 
-    private static ToolEvent_NullWord activeInstance;
+    private static ToolEvent_NullWorld activeInstance;
     private bool isPrimary = false;
 
     protected override void Enter()

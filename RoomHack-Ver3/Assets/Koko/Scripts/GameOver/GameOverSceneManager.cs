@@ -153,8 +153,7 @@ public class GameOverSceneManager : MonoBehaviour
                 isLoading = true;
                 cancellationTokenSource?.Cancel();
                 if (BgmManager.Instance != null) BgmManager.Instance.StopImmediately();
-                saveManager.DeleteSave();
-                SceneManager.LoadScene("TitleDemoScene");
+                SceneManager.LoadScene("YoriTestScene");
             }
             else
             {

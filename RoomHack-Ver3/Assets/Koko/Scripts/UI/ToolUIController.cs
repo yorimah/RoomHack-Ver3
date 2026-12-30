@@ -94,7 +94,7 @@ public class ToolUIController : MonoBehaviour
         useableRam.IsRebootSet(true);
     }
 
-    public void ToolUIControllerUpdate()
+    public void ToolUIControllerUpdate(bool skipSelectIndexCheck = false)
     {
         // ポジション関連の入力
         deckSign.toMovePosition = nowDeckPos;
@@ -137,7 +137,10 @@ public class ToolUIController : MonoBehaviour
         // リフレッシュリスト処理
         RefreshDestroy();
 
-        SelectIndexCheck();
+        if (!skipSelectIndexCheck)
+        {
+            SelectIndexCheck();
+        }
 
 
         // trashがhandより上じゃないとチェックがバグる
@@ -218,7 +221,7 @@ public class ToolUIController : MonoBehaviour
         trashToolUIList.RemoveAt(_index);
     }
 
-    protected virtual void SelectIndexCheck()
+    public virtual void SelectIndexCheck()
     {
         isHandOn = false;
         for (int i = 0; i < handToolUIList.Count; i++)

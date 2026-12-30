@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 public class PlayerViewMesh : MonoBehaviour
 {
     [SerializeField, Header("視界に使用するメッシュ")]
@@ -8,7 +8,7 @@ public class PlayerViewMesh : MonoBehaviour
     [SerializeField]
     LayerMask targetLm;
     // 分割数
-    private int segment = 360;
+    private int segment = 180;
     //private Mesh mesh;
 
     ViewerGenarater viewerGenarater;
@@ -22,6 +22,11 @@ public class PlayerViewMesh : MonoBehaviour
     }
     private void Update()
     {
-        viewerGenarater.CircleViewerUpdate(Vector3.one);
+        viewerGenarater?.CircleViewerUpdate(Vector3.one);
+    }
+    private void OnDestroy()
+    {
+        viewerGenarater?.ViewDestroy();
+        viewerGenarater = null;
     }
 }

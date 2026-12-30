@@ -10,7 +10,7 @@ public class ToolUIController_MouseWheel : ToolUIController
 
     private float scrollAccumulator = 0f;
 
-    protected override void SelectIndexCheck()
+    public override void SelectIndexCheck()
     {
         isHandOn = true;
 

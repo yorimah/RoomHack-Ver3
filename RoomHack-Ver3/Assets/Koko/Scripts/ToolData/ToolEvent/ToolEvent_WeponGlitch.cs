@@ -11,7 +11,7 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
     }
 
     // IToolEvent_Time
-    public float setTime { get; set; } = 5;
+    public float setTime { get; set; } = 3;
     public float timer { get; set; } = 0;
 
 
