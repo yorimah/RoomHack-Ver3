@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using System;
 using System.Linq;
@@ -18,7 +18,7 @@ public class FadeManager : MonoBehaviour
 	public static FadeManager Instance {
 		get {
 			if (instance == null) {
-				instance = (FadeManager)FindObjectOfType(typeof(FadeManager));
+				instance = FindFirstObjectByType<FadeManager>();
 
 				if (instance == null) {
 					Debug.LogError(typeof(FadeManager) + "is nothing");
@@ -34,7 +34,7 @@ public class FadeManager : MonoBehaviour
 	/// <summary>
 	/// デバッグモード .
 	/// </summary>
-	public bool DebugMode = true;
+	public bool DebugMode = false;
 	/// <summary>フェード中の透明度</summary>
 	private float fadeAlpha = 0;
 	/// <summary>フェード中かどうか</summary>
@@ -101,20 +101,25 @@ public class FadeManager : MonoBehaviour
 	/// </summary>
 	/// <param name='scene'>シーン名</param>
 	/// <param name='interval'>暗転にかかる時間(秒)</param>
+	private Coroutine activeFadeCoroutine;
+
 	public void LoadScene(string scene, float interval)
 	{
-		StartCoroutine(TransScene(scene, interval));
+		if (activeFadeCoroutine != null) StopCoroutine(activeFadeCoroutine);
+		activeFadeCoroutine = StartCoroutine(TransScene(scene, interval));
 	}
 
 	// フェードアウトのみ
 	public void FadeOut(float interval)
 	{
-		StartCoroutine(FadeOutOnly(interval));
+		if (activeFadeCoroutine != null) StopCoroutine(activeFadeCoroutine);
+		activeFadeCoroutine = StartCoroutine(FadeOutOnly(interval));
 	}
 	// フェードインのみ
 	public void FadeIn(float interval)
 	{
-		StartCoroutine(FadeInOnly(interval));
+		if (activeFadeCoroutine != null) StopCoroutine(activeFadeCoroutine);
+		activeFadeCoroutine = StartCoroutine(FadeInOnly(interval));
 	}
 
 	// フェード中かチェック
@@ -130,25 +135,32 @@ public class FadeManager : MonoBehaviour
 	{
 		//だんだん暗く .
 		this.isFading = true;
-		float time = 0;
-		while (time <= interval) {
-			this.fadeAlpha = Mathf.Lerp (0f, 1f, time / interval);
-			time += Time.deltaTime;
-			yield return 0;
+		if (interval > 0f) {
+			float time = 0;
+			while (time <= interval) {
+				this.fadeAlpha = Mathf.Lerp (0f, 1f, time / interval);
+				time += Time.unscaledDeltaTime;
+				yield return null;
+			}
 		}
+		this.fadeAlpha = 1f;
 
 		//シーン切替 .
 		SceneManager.LoadScene (scene);
 
 		//だんだん明るく .
-		time = 0;
-		while (time <= interval) {
-			this.fadeAlpha = Mathf.Lerp (1f, 0f, time / interval);
-			time += Time.deltaTime;
-			yield return 0;
+		if (interval > 0f) {
+			float time = 0;
+			while (time <= interval) {
+				this.fadeAlpha = Mathf.Lerp (1f, 0f, time / interval);
+				time += Time.unscaledDeltaTime;
+				yield return null;
+			}
 		}
+		this.fadeAlpha = 0f;
 
 		this.isFading = false;
+		this.activeFadeCoroutine = null;
 	}
 
 	/// フェードアウト用コルーチン .
@@ -156,15 +168,18 @@ public class FadeManager : MonoBehaviour
 	private IEnumerator FadeOutOnly(float interval)
 	{
 		this.isFading = true;
-		float time = 0;
-		while (time <= interval)
-		{
-			this.fadeAlpha = Mathf.Lerp(0f, 1f, time / interval);
-			time += Time.deltaTime;
-			yield return 0;
+		if (interval > 0f) {
+			float time = 0;
+			while (time <= interval)
+			{
+				this.fadeAlpha = Mathf.Lerp(0f, 1f, time / interval);
+				time += Time.unscaledDeltaTime;
+				yield return null;
+			}
 		}
 		this.fadeAlpha = 1.0f;
 		this.isFading = false;
+		this.activeFadeCoroutine = null;
 	}
 
 	/// フェードイン用コルーチン .
@@ -172,15 +187,18 @@ public class FadeManager : MonoBehaviour
 	private IEnumerator FadeInOnly(float interval)
 	{
 		this.isFading = true;
-		float time = 0;
-		while (time <= interval)
-		{
-			this.fadeAlpha = Mathf.Lerp(1f, 0f, time / interval);
-			time += Time.deltaTime;
-			yield return 0;
+		if (interval > 0f) {
+			float time = 0;
+			while (time <= interval)
+			{
+				this.fadeAlpha = Mathf.Lerp(1f, 0f, time / interval);
+				time += Time.unscaledDeltaTime;
+				yield return null;
+			}
 		}
 		this.fadeAlpha = 0.0f;
 		this.isFading = false;
+		this.activeFadeCoroutine = null;
 	}
 
 }

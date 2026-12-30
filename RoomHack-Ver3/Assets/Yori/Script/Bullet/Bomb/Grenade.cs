@@ -58,7 +58,8 @@ public class Grenade : BombCore
         {
             ExplosionRadius(explosionRadial);
             timer += GameTimer.Instance.GetScaledDeltaTime();
-            colorAlpha = Mathf.Sin(Mathf.Pow(4, timer));
+            float freq = Mathf.Lerp(2f, 20f, Mathf.Clamp01(timer / Mathf.Max(0.01f, explosionTimer)));
+            colorAlpha = 0.5f + 0.5f * Mathf.Sin(timer * freq);
         }
 
         // 点滅        

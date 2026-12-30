@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
 public class StageTimerDemo : MonoBehaviour
@@ -27,9 +27,15 @@ public class StageTimerDemo : MonoBehaviour
 
     Text dispText;
 
+    bool isDeadLineTriggered = false;
+
     private void Start()
     {
         dispText = GetComponent<Text>();
+        if (setTime != null)
+        {
+            setTime.SetInitialTime(stageTime);
+        }
     }
 
 
@@ -38,10 +44,11 @@ public class StageTimerDemo : MonoBehaviour
 
         if (!isDebug) setTime.GameTime();
 
-        dispText.text = getTime.gameTime.ToString("00.00");
+        dispText.text = Mathf.Max(0f, getTime.gameTime).ToString("00.00");
 
-        if (getTime.gameTime <= 0)
+        if (getTime.gameTime <= 0 && !isDeadLineTriggered)
         {
+            isDeadLineTriggered = true;
             setHitPoint.DeadLineDamage();
         }
     }
@@ -58,15 +65,24 @@ public class GameTimeHolder : ISetTimer, IGetTime
         gameTime = 10;
     }
 
+    public void SetInitialTime(float time)
+    {
+        gameTime = Mathf.Max(0f, time);
+    }
+
     public void GameTime()
     {
-        gameTime -= GameTimer.Instance.GetScaledDeltaTime();
+        if (gameTime > 0f)
+        {
+            gameTime = Mathf.Max(0f, gameTime - GameTimer.Instance.GetScaledDeltaTime());
+        }
     }
 }
 
 public interface ISetTimer
 {
     public void GameTime();
+    public void SetInitialTime(float time);
 }
 
 public interface IGetTime

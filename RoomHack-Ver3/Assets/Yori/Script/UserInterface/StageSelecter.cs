@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StageSelecter : MonoBehaviour
@@ -13,10 +13,14 @@ public class StageSelecter : MonoBehaviour
     StageSceneLoader loader;
     void Start()
     {
+        if (stageDataBank == null || stageDataBank.dataList == null || stageDataBank.dataList.Count == 0)
+        {
+            return;
+        }
         foreach (var selcetButton in selectButtonList)
         {
             int rand = Random.Range(0, stageDataBank.dataList.Count);
-            selcetButton.SetScene(stageDataBank.dataList[1], 1, loader);
+            selcetButton.SetScene(stageDataBank.dataList[rand], rand, loader);
         }
     }
 }

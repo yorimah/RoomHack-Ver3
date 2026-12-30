@@ -19,7 +19,6 @@ public class PlayerViewTest : MonoBehaviour
     [SerializeField]
     LayerMask targetLm;
 
-    [SerializeField]
     List<List<Vector2>> viewPointList = new List<List<Vector2>>();
     List<Vector2> Items = new List<Vector2>();
 

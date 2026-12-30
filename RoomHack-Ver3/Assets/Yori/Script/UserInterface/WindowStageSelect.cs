@@ -15,7 +15,6 @@ public class WindowStageSelect : WindowSystem
 
     private Text titleText;
     private Text explainText;
-    [TextArea(3, 4)]
     private string explainString;
     private string titleString;
 
@@ -32,7 +31,6 @@ public class WindowStageSelect : WindowSystem
         titleUpdate.delay = 3;
         explainUpdate.delay = 3;
         sceneToLoad = setScene.stageName;
-        Debug.Log($"[SetScene] sceneToLoad = {sceneToLoad}");
         stageRange = setScene.floorNum;
         titleText = titleUpdate.GetComponent<Text>();
         explainText = explainUpdate.GetComponent<Text>();

@@ -63,8 +63,6 @@ public class ToolUIController : MonoBehaviour
 
     public void ToolUIControllerStart()
     {
-        Debug.Log("start");
-
         nowDeckPos = actDeckPos;
         nowTrashPos = actTrashPos;
         nowHandPos = actHandPos;
@@ -375,10 +373,14 @@ public class ToolUIController : MonoBehaviour
 
     void RefreshDestroy()
     {
-        for (int i = 0; i < refreshToolUIList.Count; i++)
+        for (int i = refreshToolUIList.Count - 1; i >= 0; i--)
         {
             ToolUI refreshTool = refreshToolUIList[i];
-            if (refreshTool.isMove == false)
+            if (refreshTool == null)
+            {
+                refreshToolUIList.RemoveAt(i);
+            }
+            else if (refreshTool.isMove == false)
             {
                 refreshToolUIList.RemoveAt(i);
                 Destroy(refreshTool.gameObject);

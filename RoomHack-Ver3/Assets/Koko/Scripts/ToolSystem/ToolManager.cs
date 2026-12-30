@@ -105,7 +105,9 @@ public class ToolManager : MonoBehaviour
                 handPlayList[i] = false;
                 if (hackObj != null && hackObj.cantHackToolType != null)
                 {
-                    if (!hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[(int)hand].toolType))
+                    int toolIdx = (int)hand;
+                    if (toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count
+                        && !hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[toolIdx].toolType))
                     {
                         targetObject = currentTarget;
                         handPlayList[i] = true;
@@ -134,6 +136,7 @@ public class ToolManager : MonoBehaviour
                             deckSystem.ToolCostUse(hand);
                             HandPlay(i, targetObject);
                             toolPlayAction();
+                            break;
                         }
                     }
                 }
@@ -160,7 +163,6 @@ public class ToolManager : MonoBehaviour
         // デッキ切れチェック
         if (drawTool != ToolTag.none)
         {
-
             toolUIController.DeckDraw(drawTool);
 
             handCostList.Add(false);
@@ -168,6 +170,11 @@ public class ToolManager : MonoBehaviour
         }
         else
         {
+            // 万一 ToolTag.none が手札に入っていた場合は取り除いて配列長を保つ
+            if (deckSystem.toolHand.Count > handCostList.Count)
+            {
+                deckSystem.toolHand.RemoveAt(deckSystem.toolHand.Count - 1);
+            }
             if (deckSystem.toolTrash.Count != 0)
             {
                 TrashRefresh();

@@ -25,6 +25,10 @@ public class MouseCursor : MonoBehaviour
     }
     void Update()
     {
+        if (Camera.main == null)
+        {
+            return;
+        }
         Vector3 pos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         pos.z = 0;
         this.transform.position = pos;

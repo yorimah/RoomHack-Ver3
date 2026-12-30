@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_Salvage : ToolEventBase, IToolEvent_ToolManager
 {
@@ -22,14 +22,14 @@ public class ToolEvent_Salvage : ToolEventBase, IToolEvent_ToolManager
 
     protected override void Execute()
     {
-        if (toolManager.GetTrashData().Count > 0)
+        if (toolManager != null)
         {
-            int rand = Random.Range(0, toolManager.GetTrashData().Count);
-            toolManager.TrashToHand(rand);
-        }
-        else
-        {
-            Debug.Log("無をサルベージ");
+            var trashData = toolManager.GetTrashData();
+            if (trashData != null && trashData.Count > 0)
+            {
+                int rand = Random.Range(0, trashData.Count);
+                toolManager.TrashToHand(rand);
+            }
         }
 
         EventEnd();

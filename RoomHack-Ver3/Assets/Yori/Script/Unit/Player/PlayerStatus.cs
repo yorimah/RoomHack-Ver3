@@ -326,7 +326,6 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
     }
     public void DeckDraw()
     {
-        Debug.Log("ドロー！");
     }
     public void AddRelic(RelicName relicEffecter)
     {
@@ -340,7 +339,6 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
 
     public void DamageHitPoint(float dmg)
     {
-        Debug.Log(dmg);
         if (dmg <= 0f || NowHitPoint <= 0f)
         {
             return;
@@ -417,7 +415,7 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
 
     public bool CanUseMoney(int useMoney)
     {
-        if (HaveMoney - useMoney > 0)
+        if (useMoney >= 0 && HaveMoney - useMoney >= 0)
         {
             return true;
         }

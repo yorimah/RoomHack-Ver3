@@ -173,9 +173,9 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
 
     public void HackDmg(int dmg, float hitStop)
     {
-        // ハックダメージに防護点計算してたら意味ないやんけ！おい！
-        NowHitPoint -= dmg * hackMag;
-        EffectManager.Instance.ActEffect_Num(dmg, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        int totalDamage = dmg * hackMag;
+        NowHitPoint -= totalDamage;
+        EffectManager.Instance.ActEffect_Num(totalDamage, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
 
         if (NowHitPoint <= 0)
         {
@@ -208,7 +208,6 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
         {
             if (spriteRender != null && spriteRender.sprite == liveSprite)
             {
-                Debug.Log("sprite変更！");
                 spriteRender.sprite = deadSprite;
             }
         }

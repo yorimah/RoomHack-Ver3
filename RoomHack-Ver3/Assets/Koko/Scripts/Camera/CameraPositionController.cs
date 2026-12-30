@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class CameraPositionController : MonoBehaviour
 {
@@ -160,6 +160,10 @@ public class CameraPositionController : MonoBehaviour
 
     GameObject GetMousePositionObject()
     {
+        if (Camera.main == null)
+        {
+            return null;
+        }
         GameObject obj = null;
 
         // レイ射出、四角

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Zenject;
 public class PlayerUITest : MonoBehaviour
 {
@@ -42,12 +42,13 @@ public class PlayerUITest : MonoBehaviour
         // Playerに追従
         this.transform.position = readPosition.PlayerPosition;
 
-        // 現在HP取得
+        // 現在HP・最大HP取得
+        maxHp = getHelth.MaxHitPoint;
         nowHp = getHelth.NowHitPoint;
 
         // HPバーサイズ変更
         Vector3 hpScale = hpBar.gameObject.transform.localScale;
-        hpScale.x = nowHp / maxHp;
+        hpScale.x = maxHp > 0f ? Mathf.Clamp01(nowHp / maxHp) : 0f;
         hpBar.gameObject.transform.localScale = hpScale;
 
         //現在残弾取得
@@ -55,7 +56,7 @@ public class PlayerUITest : MonoBehaviour
 
         // 残弾バーサイズ変更
         Vector3 bulletScale = bulletBar.gameObject.transform.localScale;
-        if (maxBullet != 0) bulletScale.x = nowBullet / maxBullet;
+        if (maxBullet > 0f) bulletScale.x = Mathf.Clamp01(nowBullet / maxBullet);
         bulletBar.gameObject.transform.localScale = bulletScale;
 
     }

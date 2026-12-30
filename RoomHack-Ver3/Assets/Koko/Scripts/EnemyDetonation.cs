@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class EnemyDetonation : BombCore
 {
@@ -18,40 +18,46 @@ public class EnemyDetonation : BombCore
     //private CircleCollider2D granadeCollider;
     bool isExplosion;
 
+    bool isExploded = false;
+
     public void Start()
     {
-        //granadeCollider = GetComponent<CircleCollider2D>();
         spriteRen = GetComponent<SpriteRenderer>();
         color = spriteRen.color;
-        //granadeCollider.isTrigger = false;
         MeshInit();
-        SeManager.Instance.Play("BomCount");
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.Play("BomCount");
+        }
         isExplosion = false;
+        isExploded = false;
     }
 
     private void Update()
     {
-        // 爆発範囲表示
-        
+        if (isExploded)
+        {
+            return;
+        }
 
         if (timer >= explosionTimer)
         {
-            //爆発
-            colorAlpha = 1;
-            Destroy(gameObject, 1f);
-            Destroy(meshObject, 1f);
-            if (isExplosion)
+            isExploded = true;
+            isExplosion = true;
+            colorAlpha = 1f;
+            if (spriteRen != null) spriteRen.enabled = false;
+            Bomb(() =>
             {
-                Bomb();
-                isExplosion = false;
-            }
+                if (meshObject != null) Destroy(meshObject);
+                Destroy(gameObject);
+            });
         }
         else
         {
             ExplosionRadius(explosionRadial);
-            isExplosion = true;
             timer += GameTimer.Instance.GetScaledDeltaTime();
-            colorAlpha = Mathf.Sin(Mathf.Pow(4, timer));
+            float freq = Mathf.Lerp(2f, 20f, Mathf.Clamp01(timer / Mathf.Max(0.01f, explosionTimer)));
+            colorAlpha = 0.5f + 0.5f * Mathf.Sin(timer * freq);
         }
 
         // 点滅        

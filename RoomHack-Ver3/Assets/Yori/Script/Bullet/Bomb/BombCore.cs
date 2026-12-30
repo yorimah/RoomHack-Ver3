@@ -107,25 +107,63 @@ public class BombCore : MonoBehaviour
             onComplete?.Invoke();
         }
     }
+    private Vector3[] vertices;
+    private int[] triangles;
+    private Material runtimeMaterial;
+
     protected void MeshInit()
     {
         meshObject = new GameObject(gameObject.name + " ExplosionRadiusMesh");
         meshObject.AddComponent<MeshFilter>();
         var mr = meshObject.AddComponent<MeshRenderer>();
-        // メッシュの色設定、ここでいじれる
-        // フォルダ階層で捜してアタッチするとビルド時に階層が変わってエラーはく
-        mr.material = new Material(expRadialMaterial);
-        mr.material.color = new Color(0.75f, 0, 0, 0.5f);
+        runtimeMaterial = new Material(expRadialMaterial);
+        runtimeMaterial.color = new Color(0.75f, 0, 0, 0.5f);
+        mr.material = runtimeMaterial;
         mr.sortingOrder = -1;
         mesh = new Mesh();
         meshObject.GetComponent<MeshFilter>().mesh = mesh;
+        vertices = new Vector3[segment + 2];
+        triangles = new int[segment * 3];
     }
+
+    protected virtual void OnDestroy()
+    {
+        cancellationTokenSource?.Cancel();
+        cancellationTokenSource?.Dispose();
+        cancellationTokenSource = null;
+        if (mesh != null)
+        {
+            Destroy(mesh);
+            mesh = null;
+        }
+        if (runtimeMaterial != null)
+        {
+            Destroy(runtimeMaterial);
+            runtimeMaterial = null;
+        }
+        if (meshObject != null)
+        {
+            Destroy(meshObject);
+            meshObject = null;
+        }
+    }
+
     protected void ExplosionRadius(float radius)
     {
-        mesh.Clear();
+        if (mesh == null)
+        {
+            return;
+        }
+        if (vertices == null || vertices.Length != segment + 2)
+        {
+            vertices = new Vector3[segment + 2];
+        }
+        if (triangles == null || triangles.Length != segment * 3)
+        {
+            triangles = new int[segment * 3];
+        }
 
-        Vector3[] vertices = new Vector3[segment + 2];
-        int[] triangles = new int[segment * 3];
+        mesh.Clear();
 
         // 中心は自分
         vertices[0] = transform.position;
@@ -168,5 +206,6 @@ public class BombCore : MonoBehaviour
         mesh.vertices = vertices;
         mesh.triangles = triangles;
         mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
     }
 }

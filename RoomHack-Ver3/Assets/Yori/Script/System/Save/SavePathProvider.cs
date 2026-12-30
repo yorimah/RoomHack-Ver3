@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using UnityEngine;
 
 public static class SavePathProvider
@@ -13,10 +13,7 @@ public static class SavePathProvider
         }
         return Path.Combine(editorFolder, fileName);
 #else
-           // exeがあるフォルダ
-        string exeFolder = Path.GetDirectoryName(Application.dataPath);
-
-        string saveFolder = Path.Combine(exeFolder, "Saves");
+        string saveFolder = Path.Combine(Application.persistentDataPath, "Saves");
         if (!Directory.Exists(saveFolder))
         {
             Directory.CreateDirectory(saveFolder);

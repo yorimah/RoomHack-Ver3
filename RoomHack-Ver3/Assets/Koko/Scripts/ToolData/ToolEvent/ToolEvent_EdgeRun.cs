@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_EdgeRun : ToolEventBase
 {
@@ -7,7 +7,6 @@ public class ToolEvent_EdgeRun : ToolEventBase
     protected override void Enter()
     {
         //EventAdd();
-        Debug.Log("このToolEvent_EdgeRunはまだ効果ないに");
         //if (Player.Instance.nowSpecialAction != Player.SpecialAction.EdgeRun)
         //{
         //    Player.Instance.nowSpecialAction = Player.SpecialAction.EdgeRun;

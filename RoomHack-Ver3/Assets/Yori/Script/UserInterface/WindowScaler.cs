@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 public class WindowScaler : MonoBehaviour, IDragScaler
 {
@@ -22,19 +22,33 @@ public class WindowScaler : MonoBehaviour, IDragScaler
     Vector3 moveRect;
 
     Image image;
+    Canvas parentCanvas;
 
     public void ClickInit(int hierarchy)
     {
-        Hierarchy = hierarchy;
-        changeRectObj.transform.SetSiblingIndex(Hierarchy);
-        sizeDelta = changeRectObj.sizeDelta;
-        moveRect = changeRectObj.localPosition;
+        if (changeRectObj != null)
+        {
+            if (changeRectObj.parent != null)
+            {
+                if (hierarchy < 0)
+                {
+                    changeRectObj.SetAsLastSibling();
+                }
+                else
+                {
+                    changeRectObj.SetSiblingIndex(Mathf.Clamp(hierarchy, 0, changeRectObj.parent.childCount - 1));
+                }
+                Hierarchy = changeRectObj.GetSiblingIndex();
+            }
+            sizeDelta = changeRectObj.sizeDelta;
+            moveRect = changeRectObj.localPosition;
+        }
     }
 
     void Start()
     {
         image = gameObject.GetComponent<Image>();
-        changeRectObj = changeRectObj.GetComponent<RectTransform>();
+        parentCanvas = GetComponentInParent<Canvas>();
         switch (drag)
         {
             case DragPoint.LEFT:
@@ -57,17 +71,21 @@ public class WindowScaler : MonoBehaviour, IDragScaler
     public int Hierarchy { get; private set; }
     void Update()
     {
+        if (changeRectObj == null)
+        {
+            return;
+        }
         if (Hierarchy != changeRectObj.GetSiblingIndex())
         {
             Hierarchy = changeRectObj.GetSiblingIndex();
         }
-        if (changeRectObj.sizeDelta.x <= 0 && image.raycastTarget)
+        if (image != null)
         {
-            image.raycastTarget = false;
-        }
-        if (changeRectObj.sizeDelta.x >= 0 && !image.raycastTarget)
-        {
-            image.raycastTarget = true;
+            bool shouldRaycast = changeRectObj.sizeDelta.x > 0f && changeRectObj.sizeDelta.y > 0f;
+            if (image.raycastTarget != shouldRaycast)
+            {
+                image.raycastTarget = shouldRaycast;
+            }
         }
     }
 
@@ -75,7 +93,12 @@ public class WindowScaler : MonoBehaviour, IDragScaler
     private Vector2 minSize = new Vector2(150, 100);
     public void DragScale(Vector2 dragPoint, Vector3 mouseStartPos)
     {
-        Vector3 mouseVec = Input.mousePosition - mouseStartPos;
+        if (changeRectObj == null)
+        {
+            return;
+        }
+        float scaleFactor = (parentCanvas != null && parentCanvas.scaleFactor > 0f) ? parentCanvas.scaleFactor : 1f;
+        Vector3 mouseVec = (Input.mousePosition - mouseStartPos) / scaleFactor;
 
         float scaleVecX = dragPoint.x * mouseVec.x + sizeDelta.x;
         float scaleVecY = dragPoint.y * mouseVec.y + sizeDelta.y;

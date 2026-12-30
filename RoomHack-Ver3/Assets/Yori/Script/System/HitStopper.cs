@@ -1,4 +1,4 @@
-﻿
+
 using System.Collections;
 using UnityEngine;
 
@@ -8,21 +8,60 @@ public class HitStopper : MonoBehaviour
     [SerializeField, Header("cinemachine")]
     private Unity.Cinemachine.CinemachineVirtualCamera mainCamera;
     private Unity.Cinemachine.CinemachineImpulseSource cinemachineImpulse;
+    private Coroutine hitStopCoroutine;
+    private bool isHitStopping = false;
+
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
         Instance = this;
-        cinemachineImpulse = mainCamera.GetComponent<Unity.Cinemachine.CinemachineImpulseSource>();
+        if (mainCamera != null)
+        {
+            cinemachineImpulse = mainCamera.GetComponent<Unity.Cinemachine.CinemachineImpulseSource>();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (isHitStopping && GameTimer.Instance != null)
+        {
+            RestoreTimeScale();
+        }
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     public void StopTime(float duration)
     {
-        StartCoroutine(HitStopCoroutine(duration));
+        if (duration <= 0f)
+        {
+            return;
+        }
+        if (hitStopCoroutine != null)
+        {
+            StopCoroutine(hitStopCoroutine);
+        }
+        hitStopCoroutine = StartCoroutine(HitStopCoroutine(duration));
     }
 
     private IEnumerator HitStopCoroutine(float duration)
     {
+        isHitStopping = true;
         GameTimer.Instance.SetCustomTimeScale(0);
         yield return new WaitForSecondsRealtime(duration);
+        RestoreTimeScale();
+        hitStopCoroutine = null;
+    }
+
+    private void RestoreTimeScale()
+    {
+        isHitStopping = false;
         if (GameTimer.Instance.IsHackTime)
         {
             GameTimer.Instance.SetHackModeTimeScale();

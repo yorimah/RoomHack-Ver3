@@ -135,8 +135,21 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
 
     public void ChangeState(EnemyStateType type)
     {
+        if (states == null || !states.TryGetValue(type, out var nextState))
+        {
+            return;
+        }
+        if (isDead && type != EnemyStateType.Die)
+        {
+            return;
+        }
+        if (currentState == nextState)
+        {
+            return;
+        }
         currentState?.Exit();
-        currentState = states[type];
+        currentState = nextState;
+        statetype = type;
         currentState?.Enter();
     }
 
@@ -164,12 +177,16 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
 
     public void GunDataInit()
     {
+        if (gunData == null)
+        {
+            return;
+        }
         shotRate = gunData.Rate;
         MAXBULLET = gunData.MaxBullet;
         NOWBULLET = MAXBULLET;
         bulletSpeed = gunData.BulletSpeed;
         stoppingPower = gunData.Power;
-        shotIntervalTime = 1f / shotRate;
+        shotIntervalTime = shotRate > 0 ? 1f / shotRate : 0f;
         moveSpeed += gunData.Maneuverability;
         recoil = gunData.Recoil;
     }

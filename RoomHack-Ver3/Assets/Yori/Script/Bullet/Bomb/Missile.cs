@@ -6,6 +6,9 @@ public class Missile : BombCore, IDamageable
     [SerializeField, Header("爆発までの秒数")]
     private float explosionTimer = 3;
 
+    [SerializeField, Header("最大HP")]
+    private float serializeMaxHitPoint = 5f;
+
     public float MaxHitPoint { get; set; }
 
     public float NowHitPoint { get; set; }
@@ -52,17 +55,37 @@ public class Missile : BombCore, IDamageable
     {
         spriteRen = GetComponent<SpriteRenderer>();
         rb = GetComponent<Rigidbody2D>();
-        color = spriteRen.color;
+        if (spriteRen != null)
+        {
+            color = spriteRen.color;
+        }
         MeshInit();
         timer = 0;
+        MaxHitPoint = serializeMaxHitPoint;
         NowHitPoint = MaxHitPoint;
-        SeManager.Instance.Play("MissleMove");
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.Play("MissleMove");
+        }
 
         // missileエフェクト用
-        effect = EffectManager.Instance.ActEffect_Trace(EffectManager.EffectType.MissileFire, this.gameObject,　Vector2.zero, -90);
+        if (EffectManager.Instance != null)
+        {
+            effect = EffectManager.Instance.ActEffect_Trace(EffectManager.EffectType.MissileFire, this.gameObject,　Vector2.zero, -90);
+        }
     }
 
     bool isExploded = false;
+
+    private void FixedUpdate()
+    {
+        if (isExploded || isFire || rb == null)
+        {
+            return;
+        }
+        // 追尾移動
+        MissileMove();
+    }
 
     private void Update()
     {
@@ -81,7 +104,7 @@ public class Missile : BombCore, IDamageable
             }
             if (spriteRen != null) spriteRen.enabled = false;
             if (TryGetComponent<Collider2D>(out var col)) col.enabled = false;
-            rb.linearVelocity = Vector2.zero;
+            if (rb != null) rb.linearVelocity = Vector2.zero;
             colorAlpha = 0;
             Bomb(() =>
             {
@@ -91,15 +114,15 @@ public class Missile : BombCore, IDamageable
         }
         else
         {
-            // 追尾移動
-            MissileMove();
-
             ExplosionRadius(explosionRadial);
 
 
             if (timer >= explosionTimer)
             {
-                EffectManager.Instance.ActEffect(EffectManager.EffectType.Bomb, this.transform.position, 0, true);
+                if (EffectManager.Instance != null)
+                {
+                    EffectManager.Instance.ActEffect(EffectManager.EffectType.Bomb, this.transform.position, 0, true);
+                }
                 isFire = true;
             }
             else
@@ -108,9 +131,14 @@ public class Missile : BombCore, IDamageable
             }
 
             // 点滅処理
-            colorAlpha = Mathf.Sin(Mathf.Pow(4, timer));
-            color.a = colorAlpha;
-            spriteRen.color = color;
+            if (spriteRen != null)
+            {
+                float progress = explosionTimer > 0f ? Mathf.Clamp01(timer / explosionTimer) : 1f;
+                float freq = Mathf.Lerp(4f, 24f, progress);
+                colorAlpha = 0.5f + 0.5f * Mathf.Sin(timer * freq);
+                color.a = colorAlpha;
+                spriteRen.color = color;
+            }
         }
     }
 
@@ -126,7 +154,10 @@ public class Missile : BombCore, IDamageable
                 {
                     SeManager.Instance.StopImmediately("MissleMove");
                 }
-                EffectManager.Instance.ActEffect(EffectManager.EffectType.Bomb, this.transform.position, 0, true);
+                if (EffectManager.Instance != null)
+                {
+                    EffectManager.Instance.ActEffect(EffectManager.EffectType.Bomb, this.transform.position, 0, true);
+                }
                 isFire = true;
             }
         }
@@ -137,6 +168,10 @@ public class Missile : BombCore, IDamageable
 
     private void MissileMove()
     {
+        if (playerPosition == null || rb == null)
+        {
+            return;
+        }
 
         // 最初は遅い
         if (timer <= boostTime)
@@ -152,9 +187,10 @@ public class Missile : BombCore, IDamageable
         Vector2 toTarget = ((Vector2)playerPosition.PlayerPosition - rb.position).normalized;
 
         // 現在の速度方向（正規化）
-        Vector2 currentDir = rb.linearVelocity.normalized;
+        Vector2 currentDir = rb.linearVelocity.sqrMagnitude > 0.0001f ? rb.linearVelocity.normalized : (Vector2)transform.up;
         // 過去のベクトルと新しいベクトルを合成（慣性あり）
-        Vector2 blendedDir = (currentDir * inertia + toTarget * (1f - inertia)).normalized;
+        Vector2 blended = currentDir * inertia + toTarget * (1f - inertia);
+        Vector2 blendedDir = blended.sqrMagnitude > 0.0001f ? blended.normalized : currentDir;
 
         // 速度を更新
         rb.linearVelocity = blendedDir * missileSpeed * boost * GameTimer.Instance.GetCustomTimeScale();

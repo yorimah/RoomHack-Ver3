@@ -1,4 +1,4 @@
-﻿
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,28 +16,34 @@ public class TitleSceneManager : MonoBehaviour
     {
         timer += Time.deltaTime;
 
-        if (timer >= 2)
+        if (timer >= 2 && TitleText.Length > 0 && TitleText[0] != null)
         {
             TitleText[0].SetActive(true);
         }
 
         if (timer >= 3)
         {
-            TitleText[1].SetActive(true);
+            if (TitleText.Length > 1 && TitleText[1] != null)
+            {
+                TitleText[1].SetActive(true);
+            }
+            sequenceEnd = true;
         }
 
         if (Input.GetMouseButtonDown(0))
         {
-            if (sequenceEnd == true)
+            if (sequenceEnd)
             {
-                int rand = Random.Range(0, nextScene.Length);
-                Debug.Log(nextScene[rand].ToString());
-                SceneManager.LoadScene(nextScene[rand]);
+                if (nextScene != null && nextScene.Length > 0)
+                {
+                    int rand = Random.Range(0, nextScene.Length);
+                    SceneManager.LoadScene(nextScene[rand]);
+                }
             }
             else
             {
-                TitleText[0].SetActive(true);
-                TitleText[1].SetActive(true);
+                if (TitleText.Length > 0 && TitleText[0] != null) TitleText[0].SetActive(true);
+                if (TitleText.Length > 1 && TitleText[1] != null) TitleText[1].SetActive(true);
                 sequenceEnd = true;
             }
         }

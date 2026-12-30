@@ -1,9 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class UpgradeChoice : MonoBehaviour
 {
-    [SerializeField]
     ICardType nowCard;
 
     // シーン名
@@ -19,138 +18,115 @@ public class UpgradeChoice : MonoBehaviour
     UpGradeCardData upGradeCardData;
     // 重みの総和（初期化時に計算される）
     private float _totalWeight;
+    private float[] _weights;
     private void Start()
     {
         data = SaveManager.Instance.Load();
+        if (upGradeCardData == null || upGradeCardData.upGradeCardList == null || upGradeCardData.upGradeCardList.Count == 0)
+        {
+            return;
+        }
+
+        _weights = new float[upGradeCardData.upGradeCardList.Count];
+        _totalWeight = 0f;
 
         for (int i = 0; i < upGradeCardData.upGradeCardList.Count; i++)
         {
-            ICardType iCard = upGradeCardData.upGradeCardList[i].cardType.GetComponent<ICardType>();
-            iCard.cardLevel = upGradeCardData.upGradeCardList[i].CardLevel;
+            int level = upGradeCardData.upGradeCardList[i].CardLevel;
+            float weight = 0f;
             // ステージがすすむごとに出る重みを変える。
             if (data.score_Stage <= 5)
             {
-                switch (iCard.cardLevel)
-                {
-                    case 1:
-                        iCard.cardWeight = 20;
-                        break;
-                    case 2:
-                        iCard.cardWeight = 5;
-                        break;
-                    case 3:
-                        iCard.cardWeight = 0;
-                        break;
-                }
+                if (level == 1) weight = 20f;
+                else if (level == 2) weight = 5f;
             }
             else if (data.score_Stage <= 10)
             {
-                switch (iCard.cardLevel)
-                {
-                    case 1:
-                        iCard.cardWeight = 20;
-                        break;
-                    case 2:
-                        iCard.cardWeight = 20;
-                        break;
-                    case 3:
-                        iCard.cardWeight = 10;
-                        break;
-                }
+                if (level == 1) weight = 20f;
+                else if (level == 2) weight = 20f;
+                else if (level == 3) weight = 10f;
             }
             else
             {
-                switch (iCard.cardLevel)
-                {
-                    case 1:
-                        iCard.cardWeight = 0;
-                        break;
-                    case 2:
-                        iCard.cardWeight = 10;
-                        break;
-                    case 3:
-                        iCard.cardWeight = 20;
-                        break;
-                }
+                if (level == 2) weight = 10f;
+                else if (level == 3) weight = 20f;
             }
-            _totalWeight += iCard.cardWeight;
+            _weights[i] = weight;
+            _totalWeight += weight;
         }
 
         float x = -5;
 
         for (int i = 0; i < 3; i++)
         {
-            Instantiate(upGradeCardData.upGradeCardList[Choose()].cardType, new Vector3(x, 0, 0), Quaternion.identity);
+            int chosen = Choose();
+            GameObject cardObj = Instantiate(upGradeCardData.upGradeCardList[chosen].cardType, new Vector3(x, 0, 0), Quaternion.identity);
+            if (cardObj.TryGetComponent<ICardType>(out var card))
+            {
+                card.cardLevel = upGradeCardData.upGradeCardList[chosen].CardLevel;
+                card.cardWeight = (int)_weights[chosen];
+            }
             x += 5;
         }
     }
-    private void FixedUpdate()
-    {
-
-    }
     public int Choose()
     {
+        if (_weights == null || _weights.Length == 0)
+        {
+            return 0;
+        }
+        if (_totalWeight <= 0f)
+        {
+            return Random.Range(0, _weights.Length);
+        }
+
         // 0～重みの総和の範囲の乱数値取得
         float randomPoint = Random.Range(0, _totalWeight);
 
         // 乱数値が属する要素を先頭から順に選択
         float currentWeight = 0f;
-        for (int i = 0; i < upGradeCardData.upGradeCardList.Count; i++)
+        for (int i = 0; i < _weights.Length; i++)
         {
-            // 現在要素までの重みの総和を求める
-            currentWeight += upGradeCardData.upGradeCardList[i].cardType.GetComponent<ICardType>().cardWeight;
-
-            // 乱数値が現在要素の範囲内かチェック
+            currentWeight += _weights[i];
             if (randomPoint < currentWeight)
             {
                 return i;
             }
         }
 
-        // 乱数値が重みの総和以上なら末尾要素とする
-        return upGradeCardData.upGradeCardList.Count - 1;
+        return _weights.Length - 1;
     }
     private void Update()
     {
+#if UNITY_EDITOR
         // デバッグ用
         if (Input.GetKeyDown(KeyCode.R))
         {
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
+#endif
         // カード取得したかどうか
         if (nextSceneFrag)
         {
             timer += Time.deltaTime;
-            if (timer > changeTime)
+            if (timer > changeTime && nextScene != null && nextScene.Length > 0)
             {
                 int rand = Random.Range(0, nextScene.Length);
-                Debug.Log(nextScene[rand].ToString());
                 SceneManager.LoadScene(nextScene[rand]);
             }
         }
-        else
+        else if (Camera.main != null && Input.GetMouseButtonDown(0))
         {
-            // カード取得してないなら
-            // マウスポジションにレイ投擲
+            // カード取得してないならマウスポジションにレイ投擲
             foreach (RaycastHit2D hit in Physics2D.RaycastAll(MousePos(), Vector2.zero))
             {
-                Debug.Log("あたったお");
-
-                // あたったオブジェクトのカードタイプ取得
-                if (hit.collider.TryGetComponent<ICardType>(out nowCard))
+                if (hit.collider != null && hit.collider.TryGetComponent<ICardType>(out nowCard))
                 {
-                    Debug.Log("カードレベル : " + nowCard.cardLevel+nowCard);
-
-                    // クリックでカードゲット
-                    if (Input.GetMouseButtonDown(0))
-                    {
-                        data.score_Stage++;
-                        // 選択したカードの効果起動
-                        data = nowCard.Choiced(data);
-                        // 保存
-                        SaveManager.Instance.Save(data);
-                        nextSceneFrag = true;
-                    }
+                    data.score_Stage++;
+                    data = nowCard.Choiced(data);
+                    SaveManager.Instance.Save(data);
+                    nextSceneFrag = true;
+                    break;
                 }
             }
         }

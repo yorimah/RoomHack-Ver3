@@ -41,8 +41,9 @@ public class SpecialForceShotState : IEnemyState
     {
         shotSection = ShotSection.aim;
         timer = 0;
+        shotNum = 0;
         nowHP = enemy.NowHitPoint;
-        enemy.diffusionRate = 0;
+        enemy.diffusionRate = enemy.minDiffusionRate;
     }
 
     public void Execute()

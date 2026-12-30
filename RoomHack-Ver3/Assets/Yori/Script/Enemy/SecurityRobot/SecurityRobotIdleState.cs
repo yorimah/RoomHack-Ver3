@@ -30,6 +30,7 @@ public class SecurityRobotIdleState : IEnemyState
         enemyRigidBody = enemy.GetComponent<Rigidbody2D>();
         Material shotRanageMaterial = _shotRanageMaterial;
         GameObject viewRange = new GameObject(enemy.gameObject.name + "ViewRange");
+        viewRange.transform.SetParent(enemy.transform, false);
         viewRange.AddComponent<MeshRenderer>();
         viewRange.AddComponent<MeshFilter>();
         viewRange.transform.localPosition = Vector2.zero;
@@ -98,7 +99,6 @@ public class SecurityRobotIdleState : IEnemyState
                 if (Mathf.Abs(diff) < 1f)
                 {
                     patrolMoveEnum = PatrolMoveEnum.moveStraight;
-                    Debug.Log("回転終わり");
                 }
                 break;
         }

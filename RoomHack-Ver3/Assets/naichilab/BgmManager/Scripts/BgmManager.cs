@@ -17,7 +17,7 @@ public class BgmManager : MonoBehaviour
 		public static BgmManager Instance {
 				get {
 						if (instance == null) {
-								instance = (BgmManager)FindObjectOfType (typeof(BgmManager));
+								instance = FindFirstObjectByType<BgmManager> ();
 
 								if (instance == null) {
 										Debug.LogError (typeof(BgmManager) + "is nothing");
@@ -33,7 +33,7 @@ public class BgmManager : MonoBehaviour
 		/// <summary>
 		/// デバッグモード
 		/// </summary>
-		public bool DebugMode = true;
+		public bool DebugMode = false;
 		/// <summary>
 		/// BGM再生音量
 		/// 次回フェードインから適用されます。
@@ -117,11 +117,15 @@ public class BgmManager : MonoBehaviour
 				//[Resources/Audio/BGM]フォルダからBGMを探す
 				this.AudioClipDict = new Dictionary<string, AudioClip> ();
 				foreach (AudioClip bgm in Resources.LoadAll<AudioClip>("Audio/BGM")) {
-						this.AudioClipDict.Add (bgm.name, bgm);
+						if (!this.AudioClipDict.ContainsKey (bgm.name)) {
+								this.AudioClipDict.Add (bgm.name, bgm);
+						} else {
+								Debug.LogWarning (string.Format ("Duplicate BGM name [{0}] skipped.", bgm.name));
+						}
 				}
 
 				//有効なAudioListenerが一つも無い場合は生成する。（大体はMainCameraについてる）
-				if (FindObjectsOfType (typeof(AudioListener)).All (o => !((AudioListener)o).enabled)) {
+				if (FindObjectsByType<AudioListener> (FindObjectsInactive.Exclude, FindObjectsSortMode.None).All (o => !o.enabled)) {
 						this.gameObject.AddComponent<AudioListener> ();
 				}
 		}
@@ -237,16 +241,27 @@ public class BgmManager : MonoBehaviour
 		/// <param name="delay">フェードイン開始までの待ち時間</param>
 		private IEnumerator fadeIn (AudioSource bgm, float timeToFade, float fromVolume, float toVolume, float delay)
 		{
-				if (delay > 0) {
-						yield return new WaitForSeconds (delay);
+				if (delay > 0f) {
+						yield return new WaitForSecondsRealtime (delay);
 				}
 
+				if (bgm == null) {
+						this.fadeInCoroutine = null;
+						yield break;
+				}
 
-				float startTime = Time.time;
+				bgm.volume = fromVolume;
 				bgm.Play ();
+				if (timeToFade <= 0f) {
+						bgm.volume = toVolume;
+						this.fadeInCoroutine = null;
+						yield break;
+				}
+
+				float startTime = Time.unscaledTime;
 				while (true) {
-						float spentTime = Time.time - startTime;
-						if (spentTime > timeToFade) {
+						float spentTime = Time.unscaledTime - startTime;
+						if (spentTime >= timeToFade) {
 								bgm.volume = toVolume;
 								this.fadeInCoroutine = null;
 								break;
@@ -267,11 +282,23 @@ public class BgmManager : MonoBehaviour
 		/// <param name="fromVolume">フェードアウト開始前の音量</param>
 		/// <param name="toVolume">フェードアウト完了時の音量</param>
 		private IEnumerator fadeOut (AudioSource bgm, float timeToFade, float fromVolume, float toVolume)
-		{ 
-				float startTime = Time.time;
+		{
+				if (bgm == null) {
+						this.fadeOutCoroutine = null;
+						yield break;
+				}
+
+				if (timeToFade <= 0f) {
+						bgm.volume = toVolume;
+						bgm.Stop ();
+						this.fadeOutCoroutine = null;
+						yield break;
+				}
+
+				float startTime = Time.unscaledTime;
 				while (true) {
-						float spentTime = Time.time - startTime;
-						if (spentTime > timeToFade) {
+						float spentTime = Time.unscaledTime - startTime;
+						if (spentTime >= timeToFade) {
 								bgm.volume = toVolume;
 								bgm.Stop ();
 								this.fadeOutCoroutine = null;

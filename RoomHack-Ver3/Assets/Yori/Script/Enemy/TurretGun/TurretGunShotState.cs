@@ -22,8 +22,6 @@ public class TurretGunShotState : IEnemyState
     // Player情報
     private PlayerCheck playerCheck;
 
-    // 射撃拡散率
-    private float diffusionRate;
     public TurretGunShotState(EnemyBase _enemy)
     {
         enemy = _enemy;
@@ -72,11 +70,11 @@ public class TurretGunShotState : IEnemyState
                 else
                 {
                     // 拡散率加算
-                    diffusionRate += enemy.recoil;
+                    enemy.diffusionRate += enemy.recoil;
                     // 拡散率を固定、下限enemy.minDiffusionRate、上限 enemy.maxDiffusionRate
-                    diffusionRate = Mathf.Clamp(diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
+                    enemy.diffusionRate = Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
                     // 射撃
-                    bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, diffusionRate);
+                    bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, enemy.diffusionRate);
 
                     enemy.NOWBULLET--;
                     shotSection++;

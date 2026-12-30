@@ -90,6 +90,7 @@ public class PlayerStateContoller
             return;
         }
         isDisposed = true;
+        (globalState as PlayerGlobalState)?.Dispose();
         cancellationTokenSource?.Cancel();
         cancellationTokenSource?.Dispose();
         cancellationTokenSource = null;

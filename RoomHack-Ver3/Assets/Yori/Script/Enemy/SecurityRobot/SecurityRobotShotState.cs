@@ -46,6 +46,9 @@ public class SecurityRobotShotState : IEnemyState
     {
         initMoveSpeed = enemy.moveSpeed;
         enemy.moveSpeed /= 2;
+        shotSection = ShotSection.aim;
+        timer = 0f;
+        currentState?.Enter();
     }
 
     public void Execute()
@@ -123,12 +126,14 @@ public class SecurityRobotShotState : IEnemyState
 
     public void Exit()
     {
+        currentState?.Exit();
         enemy.moveSpeed = initMoveSpeed;
     }
 
     public void MoveChange()
     {
-        if (Physics2D.Raycast(enemy.transform.position, enemy.rigidbody.linearVelocity, 1, enemy.GetObstacleMask()))
+        if (enemy.rigidbody != null && enemy.rigidbody.linearVelocity.sqrMagnitude > 0.0001f
+            && Physics2D.Raycast(enemy.transform.position, enemy.rigidbody.linearVelocity.normalized, 1, enemy.GetObstacleMask()))
         {
             MoveTypeChange(InversionEnum());
         }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 public class TutorialEnemy : EnemyBase
 {
@@ -63,11 +63,13 @@ public class TutorialEnemyIdel : IEnemyState
                 }
                 else
                 {
+                    enemyRigidBody.linearVelocity = Vector2.zero;
                     targetDir = -enemy.transform.up;
                     patrolMoveEnum = PatrolMoveEnum.turn;
                 }
                 break;
             case PatrolMoveEnum.turn:
+                enemyRigidBody.linearVelocity = Vector2.zero;
                 float targetAngle = Mathf.Atan2(targetDir.y, targetDir.x) * Mathf.Rad2Deg - 90f;
                 float current = enemy.transform.eulerAngles.z;
                 float rotateSpeed = 180f;

@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 public enum WindowState
 {
@@ -29,10 +29,11 @@ public class WindowSystem : MonoBehaviour
     }
     public async UniTask Open()
     {
-        if (State != WindowState.Closed) return;
+        if (State != WindowState.Closed || windowRect == null) return;
 
         State = WindowState.Opening;
-        await PlayOpenAnim();
+        bool completed = await PlayOpenAnim();
+        if (!completed) return;
         OnOpened();
         State = WindowState.Opened;
     }
@@ -42,12 +43,16 @@ public class WindowSystem : MonoBehaviour
     }
     public async UniTask Close()
     {
-        if (State == WindowState.Closed) return;
+        if (State != WindowState.Opened && State != WindowState.Maximized) return;
 
         State = WindowState.Closing;
-        await PlayCloseAnim();
+        bool completed = await PlayCloseAnim();
+        if (!completed) return;
         OnClosed();
-        windowRect.transform.localPosition = Vector3.zero;
+        if (windowRect != null)
+        {
+            windowRect.localPosition = Vector3.zero;
+        }
         State = WindowState.Closed;
     }
     protected virtual void OnClosed()
@@ -58,13 +63,15 @@ public class WindowSystem : MonoBehaviour
     public async UniTask Minimize()
     {
         if (State != WindowState.Opened) return;
-        await PlayCloseAnim();
+        State = WindowState.Closing;
+        bool completed = await PlayCloseAnim();
+        if (!completed) return;
         State = WindowState.Closed;
-        Debug.Log("b" + State);
     }
 
     public async UniTask ToggleMaximize()
     {
+        if (windowRect == null) return;
         if (State == WindowState.Maximized)
         {
             Restore();
@@ -73,7 +80,9 @@ public class WindowSystem : MonoBehaviour
         else if (State == WindowState.Opened)
         {
             SaveCurrent();
-            await PlayMaximizeAnim();
+            State = WindowState.Opening;
+            bool completed = await PlayMaximizeAnim();
+            if (!completed) return;
             State = WindowState.Maximized;
         }
     }
@@ -90,48 +99,84 @@ public class WindowSystem : MonoBehaviour
         windowRect.localPosition = prevPos;
     }
 
-    async UniTask PlayOpenAnim()
+    async UniTask<bool> PlayOpenAnim()
     {
-        windowRect.sizeDelta += new Vector2(0, 10);
-        while (windowRect.rect.width < setWindowSize.x)
+        if (windowRect == null || setWindowSize.x <= 0f || setWindowSize.y <= 0f)
         {
-            windowRect.sizeDelta += new Vector2(setWindowSize.x / 10, 0);
-            await UniTask.WaitForSeconds(waitSeconds);
+            if (windowRect != null) windowRect.sizeDelta = setWindowSize;
+            return windowRect != null;
         }
-        while (windowRect.rect.height < setWindowSize.y)
+        var token = this.GetCancellationTokenOnDestroy();
+        try
         {
-            windowRect.sizeDelta += new Vector2(0, setWindowSize.y / 10);
-            await UniTask.WaitForSeconds(waitSeconds);
+            windowRect.sizeDelta += new Vector2(0, 10);
+            while (windowRect.rect.width < setWindowSize.x)
+            {
+                windowRect.sizeDelta += new Vector2(setWindowSize.x / 10f, 0);
+                await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
+            }
+            while (windowRect.rect.height < setWindowSize.y)
+            {
+                windowRect.sizeDelta += new Vector2(0, setWindowSize.y / 10f);
+                await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
+            }
+            windowRect.sizeDelta = setWindowSize;
+            return true;
         }
-        windowRect.sizeDelta = setWindowSize;
+        catch (System.OperationCanceledException)
+        {
+            return false;
+        }
     }
-    async UniTask PlayCloseAnim()
+    async UniTask<bool> PlayCloseAnim()
     {
-        while (windowRect.rect.height > 10)
+        if (windowRect == null) return false;
+        float stepX = Mathf.Max(1f, windowRect.rect.width / 10f);
+        float stepY = Mathf.Max(1f, windowRect.rect.height / 10f);
+        var token = this.GetCancellationTokenOnDestroy();
+        try
         {
-            windowRect.sizeDelta -= new Vector2(0, Screen.height / 10);
-            await UniTask.WaitForSeconds(waitSeconds);
+            while (windowRect.rect.height > 10)
+            {
+                windowRect.sizeDelta = new Vector2(windowRect.sizeDelta.x, Mathf.Max(0f, windowRect.sizeDelta.y - stepY));
+                await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
+            }
+            while (windowRect.rect.width > 10)
+            {
+                windowRect.sizeDelta = new Vector2(Mathf.Max(0f, windowRect.sizeDelta.x - stepX), windowRect.sizeDelta.y);
+                await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
+            }
+            return true;
         }
-        while (windowRect.rect.width > 10)
+        catch (System.OperationCanceledException)
         {
-            windowRect.sizeDelta -= new Vector2(Screen.width / 10, 0);
-            await UniTask.WaitForSeconds(waitSeconds);
+            return false;
         }
     }
-    async UniTask PlayMaximizeAnim()
+    async UniTask<bool> PlayMaximizeAnim()
     {
-        windowRect.localPosition = Vector3.zero;
-        while (windowRect.rect.width < Screen.width)
+        if (windowRect == null || Screen.width <= 0 || Screen.height <= 0) return false;
+        var token = this.GetCancellationTokenOnDestroy();
+        try
         {
-            windowRect.sizeDelta += new Vector2(Screen.width / 10, 0);
-            await UniTask.WaitForSeconds(waitSeconds);
+            windowRect.localPosition = Vector3.zero;
+            while (windowRect.rect.width < Screen.width)
+            {
+                windowRect.sizeDelta += new Vector2(Screen.width / 10f, 0);
+                await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
+            }
+            while (windowRect.rect.height < Screen.height)
+            {
+                windowRect.sizeDelta += new Vector2(0, Screen.height / 10f);
+                await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
+            }
+            windowRect.sizeDelta = new Vector2(Screen.width, Screen.height);
+            return true;
         }
-        while (windowRect.rect.height < Screen.height)
+        catch (System.OperationCanceledException)
         {
-            windowRect.sizeDelta += new Vector2(0, Screen.height / 10);
-            await UniTask.WaitForSeconds(waitSeconds);
+            return false;
         }
-        windowRect.sizeDelta = new Vector2(Screen.width, Screen.height);
     }
 }
 

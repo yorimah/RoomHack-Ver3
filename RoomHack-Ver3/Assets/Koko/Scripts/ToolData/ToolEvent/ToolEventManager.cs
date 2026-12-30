@@ -11,6 +11,10 @@ public class ToolEventManager : MonoBehaviour
     public ToolEventBase EventPlay(ToolEventBase _event, GameObject _target)
     {
         playEvent = null;
+        if (_event == null)
+        {
+            return null;
+        }
 
         // 未使用イベントを検索
         foreach (var item in eventPool)
@@ -31,13 +35,19 @@ public class ToolEventManager : MonoBehaviour
 
         // イベント初期設定
 
-        if(playEvent.TryGetComponent<IToolEvent_Target>(out var toolEventBase_Target))
+        if (playEvent.TryGetComponent<IToolEvent_Target>(out var toolEventBase_Target))
         {
             toolEventBase_Target.hackTargetObject = _target;
-            playEvent.transform.position = _target.transform.position;
-            EffectManager.Instance.ActEffect(EffectManager.EffectType.Success, _target.transform.position, 0, false);
+            if (_target != null)
+            {
+                playEvent.transform.position = _target.transform.position;
+                if (EffectManager.Instance != null)
+                {
+                    EffectManager.Instance.ActEffect(EffectManager.EffectType.Success, _target.transform.position, 0, false);
+                }
+            }
         }
-        else
+        else if (EffectManager.Instance != null)
         {
             EffectManager.Instance.ActEffect(EffectManager.EffectType.Success, Vector2.zero, 0, false);
         }

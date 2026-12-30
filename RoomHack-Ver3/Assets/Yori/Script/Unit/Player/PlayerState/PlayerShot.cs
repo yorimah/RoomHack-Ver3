@@ -26,6 +26,7 @@ public class PlayerShot
 
     private int hitDamageLayer = 1;
     private Material shotRanageMaterial;
+    private Material runtimeMaterial;
     private GameObject bulletPre;
 
     IPlayerInput playerInput;
@@ -56,14 +57,34 @@ public class PlayerShot
 
         var mr = shotRange.GetComponent<MeshRenderer>();
 
-        mr.material = new Material(shotRanageMaterial);
-        mr.material.color = new Color(1, 1, 0, 0.3f); // 半透明黄色(仮)
+        runtimeMaterial = new Material(shotRanageMaterial);
+        runtimeMaterial.color = new Color(1, 1, 0, 0.3f); // 半透明黄色(仮)
+        mr.material = runtimeMaterial;
         mr.sortingOrder = 10;
 
         bulletPre = _bulletPre;
 
         vertices = new Vector3[segment + 2];
         triangles = new int[segment * 3];
+    }
+
+    public void Dispose()
+    {
+        if (runtimeMaterial != null)
+        {
+            Object.Destroy(runtimeMaterial);
+            runtimeMaterial = null;
+        }
+        if (mesh != null)
+        {
+            Object.Destroy(mesh);
+            mesh = null;
+        }
+        if (shotRange != null)
+        {
+            Object.Destroy(shotRange);
+            shotRange = null;
+        }
     }
 
     private void GunFire()
@@ -157,18 +178,22 @@ public class PlayerShot
     {
         if (playerInput.GetOnClick())
         {
-            Debug.Log("ボルト式キャンセル終了 BulletNow :" + haveGun.BulletNow);
             haveGun.ResetReloadTimer();
             shotSection = ShotSection.shot;
+            return;
+        }
+        if (haveGun.BulletMax <= 0)
+        {
+            shotSection = ShotSection.shot;
+            return;
         }
         if (gunData.ReloadTime / haveGun.BulletMax <= haveGun.ReloadTimer)
         {
             haveGun.BulletAdd(1);
-            if (haveGun.BulletNow == haveGun.BulletMax)
+            haveGun.ResetReloadTimer();
+            if (haveGun.BulletNow >= haveGun.BulletMax)
             {
-                haveGun.ResetReloadTimer();
                 shotSection = ShotSection.shot;
-                Debug.Log("ボルト式リロード終了 BulletNows :" + haveGun.BulletNow);
             }
         }
         else
@@ -185,7 +210,6 @@ public class PlayerShot
             haveGun.BulletAdd(gunData.MaxBullet);
             haveGun.ResetReloadTimer();
             shotSection = ShotSection.shot;
-            Debug.Log("マガジン式リロード終了 BulletNow :" + haveGun.BulletNow);
         }
         else
         {

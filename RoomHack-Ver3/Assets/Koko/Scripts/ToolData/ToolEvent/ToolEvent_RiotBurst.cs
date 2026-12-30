@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_RiotBurst : ToolEventBase, IToolEvent_Attack, IToolEvent_Target, IToolEvent_ToolManager
 {
@@ -10,7 +10,7 @@ public class ToolEvent_RiotBurst : ToolEventBase, IToolEvent_Attack, IToolEvent_
     public int damage { get; set; } = 10;
     public void GetDamageable(GameObject _hackTargetObject)
     {
-        damageable = _hackTargetObject.GetComponent<IDamageable>();
+        damageable = _hackTargetObject != null ? _hackTargetObject.GetComponent<IDamageable>() : null;
     }
 
 
@@ -18,6 +18,7 @@ public class ToolEvent_RiotBurst : ToolEventBase, IToolEvent_Attack, IToolEvent_
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -36,15 +37,22 @@ public class ToolEvent_RiotBurst : ToolEventBase, IToolEvent_Attack, IToolEvent_
         GetDamageable(hackTargetObject);
         GetToolManager();
 
-        EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+        if (EffectManager.Instance != null && hackTargetObject != null)
+        {
+            EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+        }
 
         //EventAdd();
     }
 
     protected override void Execute()
     {
-        damage = toolManager.GetTrashData().Count * 10;
-        damageable.HackDmg(damage, 0);
+        if (toolManager != null && damageable != null && hackTargetObject != null)
+        {
+            var trashData = toolManager.GetTrashData();
+            damage = (trashData != null ? trashData.Count : 0) * 10;
+            damageable.HackDmg(damage, 0);
+        }
         //EffectManager.Instance.ActEffect_Num(damage, hackTargetObject.transform.position, 1);
 
         EventEnd();

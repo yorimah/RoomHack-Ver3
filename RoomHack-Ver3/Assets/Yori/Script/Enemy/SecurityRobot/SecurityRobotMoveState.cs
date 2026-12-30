@@ -56,9 +56,9 @@ public class SecurityRobotMoveState : IEnemyState
             enemy.ChangeState(EnemyStateType.Shot);
             return;
         }
-        if (Physics2D.Raycast(enemy.transform.position, enemyRigidBody.linearVelocity, checkDistance, enemy.GetObstacleMask()))
+        if (enemyRigidBody != null && enemyRigidBody.linearVelocity.sqrMagnitude > 0.0001f
+            && Physics2D.Raycast(enemy.transform.position, enemyRigidBody.linearVelocity.normalized, checkDistance, enemy.GetObstacleMask()))
         {
-            Debug.Log("壁にぶつかりそうなので反転");
             MoveTypeChange(InversionEnum());
         }
     }

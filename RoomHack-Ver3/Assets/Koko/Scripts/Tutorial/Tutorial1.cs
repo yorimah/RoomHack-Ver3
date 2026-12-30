@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Zenject;
 using System.Collections.Generic;
 using UnityEngine.SceneManagement;
@@ -71,7 +71,6 @@ public class Tutorial1 : MonoBehaviour
                     // なにかかく
                     timer = 0;
                     ram.RamUse(ram.RamNow);
-                    Debug.Log("しゃおれーい！");
 
                     isIndexStart = true;
                 }
@@ -251,7 +250,6 @@ public class Tutorial1 : MonoBehaviour
                 // クリア演出
                 if (!isIndexStart)
                 {
-                    Debug.Log("おわりのはじまり");
                     // なにかかく
                     timer = 0;
 
@@ -264,7 +262,6 @@ public class Tutorial1 : MonoBehaviour
                     if (!enemies[i].isDead) isClear = false;
                 }
 
-                Debug.Log(isClear);
                 if (isClear) timer += Time.deltaTime;
 
                 if (timer > 1.8f) SceneManager.LoadScene("Tutorial0-2_saveedit");

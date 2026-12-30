@@ -17,7 +17,7 @@ public class SeManager : MonoBehaviour
 		public static SeManager Instance {
 				get {
 						if (instance == null) {
-								instance = (SeManager)FindObjectOfType (typeof(SeManager));
+								instance = FindFirstObjectByType<SeManager> ();
 
 								if (instance == null) {
 										Debug.LogError (typeof(SeManager) + "is nothing");
@@ -33,7 +33,7 @@ public class SeManager : MonoBehaviour
 		/// <summary>
 		/// デバッグモード
 		/// </summary>
-		public bool DebugMode = true;
+		public bool DebugMode = false;
 		/// <summary>
 		/// 最大同時再生数
 		/// </summary>
@@ -61,14 +61,16 @@ public class SeManager : MonoBehaviour
 
 				this.AudioSources = new List<AudioSource> ();
 
-				//[Resources/Audio/BGM]フォルダからBGMを探す
+				// Resources/Audio/SE フォルダから SE を探す
 				this.AudioClipDict = new Dictionary<string, AudioClip> ();
-				foreach (AudioClip bgm in Resources.LoadAll<AudioClip>("Audio/SE")) {
-						this.AudioClipDict.Add (bgm.name, bgm);
+				foreach (AudioClip se in Resources.LoadAll<AudioClip>("Audio/SE")) {
+						if (!this.AudioClipDict.ContainsKey (se.name)) {
+								this.AudioClipDict.Add (se.name, se);
+						}
 				}
 
 				//有効なAudioListenerが一つも無い場合は生成する。（大体はMainCameraについてる）
-				if (FindObjectsOfType (typeof(AudioListener)).All (o => !((AudioListener)o).enabled)) {
+				if (FindObjectsByType<AudioListener> (FindObjectsInactive.Exclude, FindObjectsSortMode.None).All (o => !o.enabled)) {
 						this.gameObject.AddComponent<AudioListener> ();
 				}
 		}

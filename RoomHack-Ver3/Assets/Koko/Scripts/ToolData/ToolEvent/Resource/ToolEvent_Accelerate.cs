@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_Accelerate : ToolEventBase
 {
@@ -8,8 +8,11 @@ public class ToolEvent_Accelerate : ToolEventBase
 
     protected override void Enter()
     {
-        //EventAdd();
-        ToolManager.Instance.toolPlayAction += AccelerateAction;
+        if (ToolManager.Instance != null)
+        {
+            ToolManager.Instance.toolPlayAction -= AccelerateAction;
+            ToolManager.Instance.toolPlayAction += AccelerateAction;
+        }
     }
 
     protected override void Execute()
@@ -19,13 +22,26 @@ public class ToolEvent_Accelerate : ToolEventBase
 
     protected override void Exit()
     {
-        //EventRemove();
+        if (ToolManager.Instance != null)
+        {
+            ToolManager.Instance.toolPlayAction -= AccelerateAction;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (ToolManager.Instance != null)
+        {
+            ToolManager.Instance.toolPlayAction -= AccelerateAction;
+        }
     }
 
     void AccelerateAction()
     {
-        Debug.Log("tool使ったお");
-        ToolManager.Instance.ChangeRam(1);
+        if (ToolManager.Instance != null)
+        {
+            ToolManager.Instance.ChangeRam(1);
+        }
     }
 
 }

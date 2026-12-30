@@ -10,7 +10,7 @@ public class ToolEvent_Disruption : ToolEventBase, IToolEvent_Attack, IToolEvent
     public int damage { get; set; } = 0;
     public void GetDamageable(GameObject _hackTargetObject)
     {
-        damageable = _hackTargetObject.GetComponent<IDamageable>();
+        damageable = _hackTargetObject != null ? _hackTargetObject.GetComponent<IDamageable>() : null;
     }
 
 
@@ -18,6 +18,7 @@ public class ToolEvent_Disruption : ToolEventBase, IToolEvent_Attack, IToolEvent
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -33,32 +34,39 @@ public class ToolEvent_Disruption : ToolEventBase, IToolEvent_Attack, IToolEvent
 
     protected override void Enter()
     {
-
         GetDamageable(hackTargetObject);
         GetToolManager();
-
     }
 
     protected override void Execute()
     {
+        if (toolManager == null || toolManager.toolDataBank == null || toolManager.toolDataBank.toolDataList == null
+            || hackTargetObject == null || damageable == null)
+        {
+            EventEnd();
+            return;
+        }
+
         // ハンドが0じゃなけりゃ起動
         var handData = toolManager.GetHandData();
-        if (handData.Count > 0)
+        if (handData != null && handData.Count > 0)
         {
-
-            EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+            if (EffectManager.Instance != null)
+            {
+                EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+            }
 
             int rand = Random.Range(0, handData.Count);
-            int cost = toolManager.toolDataBank.toolDataList[(int)handData[rand]].toolCost;
-            toolManager.HandTrash(rand);
+            int toolIdx = (int)handData[rand];
+            if (toolIdx >= 0 && toolIdx < toolManager.toolDataBank.toolDataList.Count)
+            {
+                int cost = toolManager.toolDataBank.toolDataList[toolIdx].toolCost;
+                toolManager.HandTrash(rand);
 
-            damage = cost * 10;
-            damageable.HackDmg(damage, 0);
+                damage = cost * 10;
+                damageable.HackDmg(damage, 0);
+            }
             //EffectManager.Instance.ActEffect_Num(damage, hackTargetObject.transform.position, 1);
-        }
-        else
-        {
-            Debug.Log("てふだないんごねー");
         }
 
         EventEnd();

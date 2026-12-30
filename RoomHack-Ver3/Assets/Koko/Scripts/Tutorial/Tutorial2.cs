@@ -253,7 +253,6 @@ public class Tutorial2 : MonoBehaviour
                     if (!enemies[i].isDead) isClear = false;
                 }
 
-                Debug.Log(isClear);
                 if (isClear) timer += Time.deltaTime;
 
                 if (timer > 1.8f) SceneManager.LoadScene("Tutorial0-3_saveedit");

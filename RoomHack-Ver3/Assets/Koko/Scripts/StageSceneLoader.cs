@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Zenject;
 
 public class StageSceneLoader : MonoBehaviour
@@ -20,14 +20,24 @@ public class StageSceneLoader : MonoBehaviour
 
     public string NextFloorSceneLoad()
     {
-        Debug.Log(floorData.SelectStageNo);
-        // セーブデータをロード detoreruyounisuru
+        if (floorData == null || stageDataBank == null || stageDataBank.dataList == null)
+        {
+            Debug.LogError("StageSceneLoader: 必要な参照が未設定です。");
+            return loadScene;
+        }
+
         nowStageNum = floorData.SelectStageNo;
         nowFloor = floorData.NowFloor;
 
+        if (nowStageNum < 0 || nowStageNum >= stageDataBank.dataList.Count)
+        {
+            Debug.LogError($"StageSceneLoader: SelectStageNo({nowStageNum}) が範囲外です。");
+            return loadScene;
+        }
+
         // 現在のステージを取得
         nowStageData = stageDataBank.dataList[nowStageNum];
-        //Debug.Log("今のステージは" + nowStageData);
+        nowRandomFloorData = null;
 
         // 現在のフロアナンバーから次のランダムフロアデータを取得
         for (int i = 0; i < nowStageData.dataList.Count; i++)
@@ -36,19 +46,26 @@ public class StageSceneLoader : MonoBehaviour
             {
                 break;
             }
-            else
-            {
-                nowRandomFloorData = nowStageData.dataList[i].randomFloorData;
-            }
+            nowRandomFloorData = nowStageData.dataList[i].randomFloorData;
         }
 
-        //Debug.Log("次のランダムフロアデータは" + nowRandomFloorData);
+        if (nowRandomFloorData == null || nowRandomFloorData.dataList == null || nowRandomFloorData.dataList.Count == 0)
+        {
+            Debug.LogError($"StageSceneLoader: フロア {nowFloor} に対応するデータが見つかりません。");
+            return loadScene;
+        }
 
         // 次のフロアをランダムで取得
         int totalWaight = 0;
         for (int i = 0; i < nowRandomFloorData.dataList.Count; i++)
         {
-            totalWaight += nowRandomFloorData.dataList[i].weight;
+            totalWaight += Mathf.Max(0, nowRandomFloorData.dataList[i].weight);
+        }
+
+        if (totalWaight <= 0)
+        {
+            loadScene = nowRandomFloorData.dataList[0].floorScene;
+            return loadScene;
         }
 
         int rand = Random.Range(0, totalWaight);
@@ -56,17 +73,13 @@ public class StageSceneLoader : MonoBehaviour
         int nowWaight = 0;
         for (int i = 0; i < nowRandomFloorData.dataList.Count; i++)
         {
-            nowWaight += nowRandomFloorData.dataList[i].weight;
+            nowWaight += Mathf.Max(0, nowRandomFloorData.dataList[i].weight);
             if (nowWaight > rand)
             {
                 loadScene = nowRandomFloorData.dataList[i].floorScene;
                 break;
             }
         }
-
-        //Debug.Log("トータルは" + totalWaight + " ランダムは" + rand + " 出た値は" + nowWaight);
-
-        //Debug.Log("次のシーンは" + loadScene);
 
         return loadScene;
     }

@@ -37,7 +37,7 @@ public class DroneMoveState : IEnemyState
             return;
         }
         Vector2 nowPosition = enemy.transform.position;
-        flipTimer += Time.deltaTime;
+        flipTimer += GameTimer.Instance.GetScaledDeltaTime();
         if (flipTimer >= flipInterval)
         {
             //SeManager.Instance.StopImmediately("Drone");

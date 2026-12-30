@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_NullWord : ToolEventBase, IToolEvent_Time, IToolEvent_ToolManager
 {
@@ -18,13 +18,32 @@ public class ToolEvent_NullWord : ToolEventBase, IToolEvent_Time, IToolEvent_Too
     }
 
 
+    private static ToolEvent_NullWord activeInstance;
+    private bool isPrimary = false;
+
     protected override void Enter()
     {
-        timer = setTime;
         GetToolManager();
+        if (toolManager == null || toolManager.useableRam == null)
+        {
+            EventEnd();
+            return;
+        }
+
+        if (activeInstance != null && activeInstance != this)
+        {
+            activeInstance.timer = activeInstance.setTime;
+            isPrimary = false;
+            EventEnd();
+            return;
+        }
+
+        activeInstance = this;
+        isPrimary = true;
+        timer = setTime;
 
         // ramを0にする
-        toolManager.useableRam.RamChange(-toolManager.useableRam.RamNow);
+        toolManager.ChangeRam(-toolManager.useableRam.RamNow);
 
         // 手札を全て捨てる
         int handNum = toolManager.GetHandData().Count;
@@ -32,14 +51,17 @@ public class ToolEvent_NullWord : ToolEventBase, IToolEvent_Time, IToolEvent_Too
         {
             toolManager.HandTrash(0);
         }
-
-        //EventAdd();
     }
 
     protected override void Execute()
     {
+        if (!isPrimary)
+        {
+            EventEnd();
+            return;
+        }
         // 終了条件
-        timer -= GameTimer.Instance.GetScaledDeltaTime();
+        timer -= GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime;
         if (timer <= 0)
         {
             EventEnd();
@@ -48,15 +70,30 @@ public class ToolEvent_NullWord : ToolEventBase, IToolEvent_Time, IToolEvent_Too
 
     protected override void Exit()
     {
-        // Ramを全回復し、3ドロー
-        toolManager.useableRam.RamChange(toolManager.useableRam.RamCapacity);
-        toolManager.DeckDraw();
-        toolManager.DeckDraw();
-        toolManager.DeckDraw();
-
-        //EventRemove();
+        if (!isPrimary)
+        {
+            return;
+        }
+        isPrimary = false;
+        if (activeInstance == this)
+        {
+            activeInstance = null;
+        }
+        if (toolManager != null && toolManager.useableRam != null)
+        {
+            // Ramを全回復し、3ドロー
+            toolManager.ChangeRam(toolManager.useableRam.RamCapacity);
+            toolManager.DeckDraw();
+            toolManager.DeckDraw();
+            toolManager.DeckDraw();
+        }
     }
 
-
-
+    private void OnDestroy()
+    {
+        if (activeInstance == this)
+        {
+            activeInstance = null;
+        }
+    }
 }

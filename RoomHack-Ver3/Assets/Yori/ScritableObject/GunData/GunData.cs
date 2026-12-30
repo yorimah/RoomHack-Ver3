@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 using System;
 
@@ -39,6 +39,6 @@ public class GunData : ScriptableObject
     public float Recoil { get => recoil; }
     public float MinDiffusionRate { get => minDiffusionRate; }
     public float MaxDiffusionRate { get => maxDiffusionRate; }
-    public float ShotIntervalTime { get => 1f / rate; }
+    public float ShotIntervalTime { get => rate > 0 ? 1f / rate : 0f; }
     public int ShotBulletNum { get => shotBulletNum; }
 }

@@ -49,8 +49,6 @@ public class FloorInformationManager : MonoBehaviour
             EffectScreenManager.Instance.SetScreenOpacity(0, 1);
             EffectScreenManager.Instance.ScreenFade(0, 0.98f);
         }
-
-        Debug.Log("SE_FloorReady");
     }
 
     private void OnDestroy()
@@ -147,7 +145,6 @@ public class FloorInformationManager : MonoBehaviour
             EffectScreenManager.Instance.SetScreenOpacity(1, 0.25f);
             EffectScreenManager.Instance.ScreenFade(1, 0.95f);
         }
-        Debug.Log("SE_FloorStart");
         SeManager.Instance.Play("StageAct_4");
 
         bandScreen.gameObject.SetActive(false);

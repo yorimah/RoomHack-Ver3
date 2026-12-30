@@ -37,7 +37,7 @@ public class DeckSystem : MonoBehaviour
     {
         ToolTag moveTool = ToolTag.none;
 
-        if (_fromToolList.Count > _index)
+        if (_fromToolList != null && _index >= 0 && _index < _fromToolList.Count)
         {
             moveTool = _fromToolList[_index];
             _toToolList.Add(_fromToolList[_index]);
@@ -151,39 +151,54 @@ public class DeckSystem : MonoBehaviour
 
         //return playTool;
 
-        ToolTag playTool = toolHand[_index];
-
-        //if (playTool != toolTag.none)
+        if (_index < 0 || _index >= toolHand.Count)
         {
-            toolEventManager.EventPlay(toolDataBank.toolDataList[(int)toolHand[_index]].toolEvent, _target);
-            //HandTrash(_index);
-            //ToolMove(toolHand, index, toolTrash);
+            return ToolTag.none;
+        }
 
-            //ToolEvent eventObj = Instantiate(toolDataBank.toolDataList[(int)toolHand[index]].toolEvent, _hackObject.transform.position, Quaternion.identity);
-            //eventObj.hackTargetObject = _hackObject;
+        ToolTag playTool = toolHand[_index];
+        int toolIdx = (int)playTool;
+        if (toolDataBank != null && toolDataBank.toolDataList != null
+            && toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count
+            && toolEventManager != null && toolDataBank.toolDataList[toolIdx].toolEvent != null)
+        {
+            toolEventManager.EventPlay(toolDataBank.toolDataList[toolIdx].toolEvent, _target);
         }
 
         return playTool;
     }
 
+    private bool TryGetToolData(ToolTag _tool, out ToolData data)
+    {
+        data = null;
+        int idx = (int)_tool;
+        if (toolDataBank == null || toolDataBank.toolDataList == null || idx < 0 || idx >= toolDataBank.toolDataList.Count)
+        {
+            return false;
+        }
+        data = toolDataBank.toolDataList[idx];
+        return data != null;
+    }
+
     public ToolType ReturnToolType(ToolTag _tool)
     {
-        return toolDataBank.toolDataList[(int)_tool].toolType;
+        return TryGetToolData(_tool, out var data) ? data.toolType : ToolType.none;
     }
 
     public int ReturnToolCost(ToolTag _tool)
     {
-        return toolDataBank.toolDataList[(int)_tool].toolCost;
+        return TryGetToolData(_tool, out var data) ? data.toolCost : 0;
     }
 
     public string ReturnToolText(ToolTag _tool)
     {
-        return toolDataBank.toolDataList[(int)_tool].toolText;
+        return TryGetToolData(_tool, out var data) ? data.toolText : string.Empty;
     }
 
     public bool ReturnToolNeedTarget(ToolTag _tool)
     {
-        if (toolDataBank.toolDataList[(int)_tool].toolEvent.TryGetComponent<IToolEvent_Target>(out var toolEventBase_Target))
+        if (TryGetToolData(_tool, out var data) && data.toolEvent != null
+            && data.toolEvent.TryGetComponent<IToolEvent_Target>(out var toolEventBase_Target))
         {
             return true;
         }
@@ -195,12 +210,16 @@ public class DeckSystem : MonoBehaviour
 
     public void ToolCostUse(ToolTag _tool)
     {
+        if (!TryGetToolData(_tool, out var data) || useableRam == null)
+        {
+            return;
+        }
         // ダブルでこすとがつかえるかチェック
-        float ram = useableRam.RamNow - toolDataBank.toolDataList[(int)_tool].toolCost;
+        float ram = useableRam.RamNow - data.toolCost;
         // 下限を超えないかチェック
         if (ram >= 0)
         {
-            useableRam.RamUse(toolDataBank.toolDataList[(int)_tool].toolCost);
+            useableRam.RamUse(data.toolCost);
         }
         else
         {
@@ -211,10 +230,18 @@ public class DeckSystem : MonoBehaviour
     public List<ToolTag> IntToDeck(List<int> _list)
     {
         List<ToolTag> toolDeckList = new List<ToolTag>();
+        if (_list == null || toolDataBank == null || toolDataBank.toolDataList == null)
+        {
+            return toolDeckList;
+        }
 
         for (int i = 0; i < _list.Count; i++)
         {
-            toolDeckList.Add(toolDataBank.toolDataList[_list[i]].toolTag);
+            int idx = _list[i];
+            if (idx >= 0 && idx < toolDataBank.toolDataList.Count)
+            {
+                toolDeckList.Add(toolDataBank.toolDataList[idx].toolTag);
+            }
         }
 
         return toolDeckList;

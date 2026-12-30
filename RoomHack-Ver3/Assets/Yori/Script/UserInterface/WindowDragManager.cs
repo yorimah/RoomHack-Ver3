@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using Zenject;
@@ -62,6 +62,10 @@ public class WindowDragManager : MonoBehaviour
     void RaycastUI()
     {
         raycastResults.Clear();
+        if (EventSystem.current == null)
+        {
+            return;
+        }
 
         var pointer = new PointerEventData(EventSystem.current)
         {
@@ -75,7 +79,7 @@ public class WindowDragManager : MonoBehaviour
     {
         foreach (var r in results)
         {
-            if (r.gameObject.GetComponent<UnityEngine.UI.Button>() != null)
+            if (r.gameObject != null && r.gameObject.GetComponentInParent<UnityEngine.UI.Button>() != null)
                 return true;
         }
         return false;
@@ -191,14 +195,14 @@ public class WindowDragManager : MonoBehaviour
         if (bestMoveHierarchy > bestScaleHierarchy)
         {
             dragMove = bestMove;
-            dragMove?.ClickInit(0);
+            dragMove?.ClickInit(-1);
         }
         else if (bestScalers.Count > 0)
         {
             foreach (var scaler in bestScalers)
             {
                 additionVec += scaler.DragVec;
-                scaler.ClickInit(0);
+                scaler.ClickInit(-1);
             }
             dragScale = bestScalers[0];
         }

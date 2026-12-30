@@ -36,7 +36,9 @@ public class DroneShotState : IEnemyState
     }
     public void Enter()
     {
-
+        shotSection = ShotSection.aim;
+        timer = 0f;
+        flipTimer = 0f;
     }
 
     public void Execute()
@@ -47,11 +49,9 @@ public class DroneShotState : IEnemyState
             return;
         }
         Vector2 nowPosition = enemy.transform.position;
-        flipTimer += Time.deltaTime;
+        flipTimer += GameTimer.Instance.GetScaledDeltaTime();
         if (flipTimer >= flipInterval)
         {
-            SeManager.Instance.StopImmediately("Drone");
-            //SeManager.Instance.Play("Drone");
             moveDire = Random.value < 0.5f ? -1 : 1;
             direction = Random.value < 0.5f ? -1 : 1;
             flipTimer = 0f;
@@ -72,10 +72,12 @@ public class DroneShotState : IEnemyState
             moveDire = Random.value < 0.5f ? -1 : 1;
             flipTimer = 0f;
             enemyRigidBody2D.linearVelocity = Vector2.zero;
-            return;
         }
-        // Rigidbody2Dで移動
-        enemyRigidBody2D.linearVelocity = directionToNext.normalized * enemy.moveSpeed * GameTimer.Instance.GetCustomTimeScale() / 2;
+        else
+        {
+            // Rigidbody2Dで移動
+            enemyRigidBody2D.linearVelocity = directionToNext.normalized * enemy.moveSpeed * GameTimer.Instance.GetCustomTimeScale() / 2;
+        }
 
         playerCheck.RotationFoward(enemy.transform,enemy.PlayerPosition);
         // 発射レートを設定しその後、発射秒数を決定する。

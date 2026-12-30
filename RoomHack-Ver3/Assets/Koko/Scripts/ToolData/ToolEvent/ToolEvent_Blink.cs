@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_Blink : ToolEventBase
 {
@@ -9,7 +9,6 @@ public class ToolEvent_Blink : ToolEventBase
     protected override void Enter()
     {
         //EventAdd(hackTargetObject);
-        Debug.Log("このToolEvent_Blinkはまだ効果ないに");
         //if (Player.Instance.nowSpecialAction != Player.SpecialAction.Blink)
         //{
         //    Player.Instance.nowSpecialAction = Player.SpecialAction.Blink;

@@ -37,7 +37,7 @@ public class MoveState : IEnemyState
             return;
         }
         Vector2 nowPosition = enemy.transform.position;
-        flipTimer += Time.deltaTime;
+        flipTimer += GameTimer.Instance.GetScaledDeltaTime();
         if (flipTimer >= flipInterval)
         {
             direction = Random.value < 0.5f ? -1 : 1;

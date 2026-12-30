@@ -19,6 +19,10 @@ public class PlayerGlobalState : IPlayerState
 
     public async UniTask Execute()
     {
+        if (playerStateContoller.stateType == PlayerStateType.Die)
+        {
+            return;
+        }
         if (GameTimer.Instance.playTime <= 0)
         {
             if (playerStateContoller.stateType != PlayerStateType.Pause)
@@ -27,12 +31,16 @@ public class PlayerGlobalState : IPlayerState
             }
             return;
         }
-        float delta = GameTimer.Instance.GetScaledDeltaTime();
         playerShot.Shot();
     }
 
     public void Exit()
     {
 
+    }
+
+    public void Dispose()
+    {
+        playerShot?.Dispose();
     }
 }

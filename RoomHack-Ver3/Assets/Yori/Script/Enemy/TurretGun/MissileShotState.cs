@@ -19,7 +19,6 @@ public class MissileShotState : IEnemyState
     // Player情報
     private PlayerCheck playerCheck;
 
-    [SerializeField, Header("ミサイルクールタイム")]
     float missileCoolTime = 5;
 
     Missile.Factory missileFactory;

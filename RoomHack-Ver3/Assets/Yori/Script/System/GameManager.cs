@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -34,42 +34,44 @@ public class GameManager : MonoBehaviour
 
     public void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.name == "Player") ClearCheck();
+        if (!getFloorData.isClear && collision.name == "Player") ClearCheck();
     }
 
     void ClearCheck()
     {
+        if (getFloorData.isClear || eList == null || eList.Count == 0)
+        {
+            return;
+        }
         foreach (var enemy in eList)
         {
-            if (!enemy.isDead)
+            if (enemy != null && !enemy.isDead)
             {
                 return;
             }
         }
 
-        StartCoroutine(ClearSequence());
         getFloorData.SetClear();
+        StartCoroutine(ClearSequence());
     }
 
     IEnumerator ClearSequence()
     {
-
         yield return new WaitForSeconds(0.5f);
-        GameTimer.Instance.playTime = 0;
-        //GameTimer.Instance.PauseGame();
-
-        //for (int i = 0; i < 10; i++)
-        //{
-        //    GameTimer.Instance.SetCustumTimeScale(1 - i*0.1f);
-        //    yield return new WaitForSeconds(0.1f);
-        //}
+        if (GameTimer.Instance != null)
+        {
+            GameTimer.Instance.playTime = 0;
+        }
 
         yield return new WaitForSeconds(1.5f);
 
         floorData.AddNowFloor();
-        if (floorData.NowFloor == stageDataBank.dataList[floorData.SelectStageNo].floorNum)
+        bool hasStageData = stageDataBank != null
+            && stageDataBank.dataList != null
+            && floorData.SelectStageNo >= 0
+            && floorData.SelectStageNo < stageDataBank.dataList.Count;
+        if (hasStageData && floorData.NowFloor >= stageDataBank.dataList[floorData.SelectStageNo].floorNum)
         {
-            //  Debug.Log("floorData.NowFloor :" + floorData.NowFloor + "stageDataBank.dataList[floorData.SelectStageNo].floorNum" + stageDataBank.dataList[floorData.SelectStageNo].floorNum);
             statusSave.HitPointInit();
             SaveManager.Instance.Save(statusSave.playerSave());
             SceneManager.LoadScene("ClearDemoScene");

@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json;
+using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -22,9 +22,25 @@ public class SaveManager
             return;
         }
 
-        var json = JsonConvert.SerializeObject(data, Formatting.Indented);
-        File.WriteAllText(SaveFilePath, json);
-        Debug.Log("保存完了：" + SaveFilePath + "\n内容:\n" + json);
+        try
+        {
+            var json = JsonConvert.SerializeObject(data, Formatting.Indented);
+            string path = SaveFilePath;
+            string tempPath = path + ".tmp";
+            File.WriteAllText(tempPath, json);
+            if (File.Exists(path))
+            {
+                File.Replace(tempPath, path, null);
+            }
+            else
+            {
+                File.Move(tempPath, path);
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("セーブに失敗しました: " + e.Message);
+        }
     }
 
     /// <summary>
@@ -34,16 +50,33 @@ public class SaveManager
     /// <returns></returns>
     public PlayerSaveData Load()
     {
-        if (!File.Exists(SaveFilePath))
+        try
         {
-            Debug.Log("新規データを作成します。");
-            PlayerSaveData newsave = InitializeSaveData();
-            Save(newsave);
-            return newsave;
+            if (!File.Exists(SaveFilePath))
+            {
+                PlayerSaveData newsave = InitializeSaveData();
+                Save(newsave);
+                return newsave;
+            }
+            var json = File.ReadAllText(SaveFilePath);
+            var loaded = JsonConvert.DeserializeObject<PlayerSaveData>(json);
+            if (loaded == null)
+            {
+                Debug.LogWarning("セーブデータが破損しているため初期化します。");
+                loaded = InitializeSaveData();
+                Save(loaded);
+            }
+            loaded.deckList ??= new List<int>();
+            loaded.relicEvents ??= new List<int>();
+            return loaded;
         }
-        //Debug.Log("ロードちゅー");
-        var json = File.ReadAllText(SaveFilePath);
-        return JsonConvert.DeserializeObject<PlayerSaveData>(json);
+        catch (System.Exception e)
+        {
+            Debug.LogError("ロードに失敗したため初期化します: " + e.Message);
+            PlayerSaveData fallback = InitializeSaveData();
+            Save(fallback);
+            return fallback;
+        }
     }
 
     /// <summary>
@@ -51,10 +84,16 @@ public class SaveManager
     /// </summary>
     public void DeleteSave()
     {
-        if (File.Exists(SaveFilePath))
+        try
         {
-            File.Delete(SaveFilePath);
-            Debug.Log("セーブデータを削除しました。");
+            if (File.Exists(SaveFilePath))
+            {
+                File.Delete(SaveFilePath);
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("セーブデータ削除に失敗しました: " + e.Message);
         }
     }
 

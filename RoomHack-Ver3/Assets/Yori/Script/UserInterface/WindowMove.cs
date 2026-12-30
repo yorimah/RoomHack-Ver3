@@ -45,9 +45,19 @@ public class WindowMove : MonoBehaviour, ICanDrag
     }
     public void ClickInit(int hierarchy)
     {
-        //Hierarchy = hierarchy;
-        transform.SetSiblingIndex(Hierarchy);
-        //dragStartPos = GetComponent<RectTransform>().position;
+        Transform moveTarget = target != null ? target : transform;
+        if (moveTarget.parent != null)
+        {
+            if (hierarchy < 0)
+            {
+                moveTarget.SetAsLastSibling();
+            }
+            else
+            {
+                moveTarget.SetSiblingIndex(Mathf.Clamp(hierarchy, 0, moveTarget.parent.childCount - 1));
+            }
+            Hierarchy = moveTarget.GetSiblingIndex();
+        }
         if (target != null)
         {
             startPos = target.anchoredPosition;

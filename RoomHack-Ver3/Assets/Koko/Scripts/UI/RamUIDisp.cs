@@ -63,9 +63,10 @@ public class RamUIDisp : MonoBehaviour
 
     }
 
+    private int lastRamDisplay = -1;
+
     private void Update()
     {
-
         nowRamCap = (int)useableRam.RamNow;
 
         for (int i = 0; i < maxRamCap && i < ramImageList.Count; i++)
@@ -104,20 +105,16 @@ public class RamUIDisp : MonoBehaviour
         }
 
         //現在のramの値が変わると
-        if (useableRam.RamNow != nowRamCap)
+        if (nowRamCap != lastRamDisplay)
         {
-            nowRamCap = (int)useableRam.RamNow;
+            lastRamDisplay = nowRamCap;
 
             // 表示切替
-            for (int i = 0; i < maxRamCap; i++)
+            for (int i = 0; i < maxRamCap && i < ramUIList.Count; i++)
             {
-                if (i < nowRamCap)
+                if (ramUIList[i] != null && ramUIList[i].transform.childCount > 0)
                 {
-                    ramUIList[i].transform.GetChild(0).gameObject.SetActive(true);
-                }
-                else
-                {
-                    ramUIList[i].transform.GetChild(0).gameObject.SetActive(false);
+                    ramUIList[i].transform.GetChild(0).gameObject.SetActive(i < nowRamCap);
                 }
             }
         }

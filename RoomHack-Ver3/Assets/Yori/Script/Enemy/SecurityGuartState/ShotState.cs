@@ -40,6 +40,7 @@ public class ShotState : IEnemyState
     {
         shotSection = ShotSection.aim;
         timer = 0;
+        shotNum = 0;
     }
 
     public void Execute()

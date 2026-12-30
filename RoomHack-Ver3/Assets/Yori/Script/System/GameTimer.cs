@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 public class GameTimer
 {
     private static readonly GameTimer _instance = new GameTimer();
@@ -8,7 +8,7 @@ public class GameTimer
     /// <summary>
     /// タイムスケールの大本、ここを1/10にすると1/10の時間の進みになる。0～5の間
     /// </summary>
-    [Range(0f, 5f)] private float customTimeScale = 1f;
+    private float customTimeScale = 1f;
 
     public float GetCustomTimeScale()
     {
@@ -25,7 +25,7 @@ public class GameTimer
         return ScaledDeltaTime * playTime;
     }
 
-    private float UnscaledDeltaTime => Time.unscaledDeltaTime * customTimeScale;
+    private float UnscaledDeltaTime => Time.unscaledDeltaTime;
 
     public float GetUnScaledDeltaTime()
     {

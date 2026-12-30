@@ -7,6 +7,7 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -20,7 +21,7 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
     public int damage { get; set; } = 10;
     public void GetDamageable(GameObject _hackTargetObject)
     {
-        damageable = _hackTargetObject.GetComponent<IDamageable>();
+        damageable = _hackTargetObject != null ? _hackTargetObject.GetComponent<IDamageable>() : null;
     }
 
 
@@ -36,9 +37,17 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     protected override void Enter()
     {
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
         EventAdd(hackTargetObject);
 
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Fire, this.gameObject, Vector2.zero);
+        if (EffectManager.Instance != null)
+        {
+            effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Fire, this.gameObject, Vector2.zero);
+        }
 
         GetDamageable(hackTargetObject);
         targetEnemy = hackTargetObject.GetComponent<EnemyBase>();
@@ -49,7 +58,7 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     protected override void Execute()
     {
-        if (targetEnemy != null && targetEnemy.isDead)
+        if (hackTargetObject == null || (targetEnemy != null && targetEnemy.isDead))
         {
             EventEnd();
             return;
@@ -60,7 +69,10 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
         damageTimer -= dt;
         if (damageTimer <= 0)
         {
-            damageable.HackDmg(damage, 0);
+            if (damageable != null)
+            {
+                damageable.HackDmg(damage, 0);
+            }
             damageTimer += damageTime;
         }
         Tracking(hackTargetObject);

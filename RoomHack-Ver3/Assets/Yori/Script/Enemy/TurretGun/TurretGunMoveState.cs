@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 public class TurretGunMoveState : IEnemyState
 {
@@ -19,7 +19,8 @@ public class TurretGunMoveState : IEnemyState
     }
     public void Enter()
     {
-
+        rotation = enemy.transform.eulerAngles.z;
+        flipTimer = 0f;
     }
 
     public void Execute()

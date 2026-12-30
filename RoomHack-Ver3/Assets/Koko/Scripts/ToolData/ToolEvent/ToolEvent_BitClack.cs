@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_BitClack : ToolEventBase, IToolEvent_Attack, IToolEvent_Target
 {
@@ -10,13 +10,14 @@ public class ToolEvent_BitClack : ToolEventBase, IToolEvent_Attack, IToolEvent_T
     public int damage { get; set; } = 10;
     public void GetDamageable(GameObject _hackTargetObject)
     {
-        damageable = _hackTargetObject.GetComponent<IDamageable>();
+        damageable = _hackTargetObject != null ? _hackTargetObject.GetComponent<IDamageable>() : null;
     }
 
     // IToolEventBase_Target
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -24,16 +25,27 @@ public class ToolEvent_BitClack : ToolEventBase, IToolEvent_Attack, IToolEvent_T
 
     protected override void Enter()
     {
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
         GetDamageable(hackTargetObject);
 
-        EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+        }
 
         //EventAdd();
     }
 
     protected override void Execute()
     {
-        damageable.HackDmg(damage, 0);
+        if (damageable != null && hackTargetObject != null)
+        {
+            damageable.HackDmg(damage, 0);
+        }
         //EffectManager.Instance.ActEffect_Num(damage, hackTargetObject.transform.position, 1);
 
         EventEnd();

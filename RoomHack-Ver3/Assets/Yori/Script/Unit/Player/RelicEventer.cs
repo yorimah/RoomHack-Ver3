@@ -128,7 +128,6 @@ public class DestroyerEventBase : IRelicEvent
 
     public virtual void RelicEventAction()
     {
-        Debug.Log(relicName + " : が起動したよ");
     }
     private bool isCooldownRunning = false;
 
@@ -281,7 +280,6 @@ public class HalfHitPointEffectBase : IRelicEvent
         if (!IsEventTrigger && RelicEventTrigger())
         {
             IsEventTrigger = true;
-            Debug.Log(relicName + " : が起動したよ");
         }
     }
     public bool RelicEventTrigger()

@@ -85,19 +85,21 @@ public class ToolGetSceneManager : MonoBehaviour
             int totalWeight = 0;
             for (int j = 0; j < dataList.Count; j++)
             {
-                totalWeight += dataList[j].toolWeight;
+                totalWeight += Mathf.Max(0, dataList[j].toolWeight);
             }
-            //Debug.Log(totalWeight);
+            if (totalWeight <= 0)
+            {
+                break;
+            }
 
             // ランダムの値を生成
-            int rand = Random.Range(1, totalWeight+1);
-            //Debug.Log(rand);
+            int rand = Random.Range(1, totalWeight + 1);
 
             // ランダムな値に該当するtoolを決定
             int nowWeight = 0;
             for (int j = 0; j < dataList.Count; j++)
             {
-                nowWeight += dataList[j].toolWeight;
+                nowWeight += Mathf.Max(0, dataList[j].toolWeight);
                 if (nowWeight >= rand)
                 {
                     // リストに追加
@@ -107,7 +109,6 @@ public class ToolGetSceneManager : MonoBehaviour
                     break;
                 }
             }
-            //Debug.Log(nowWeight);
         }
 
 
@@ -152,27 +153,34 @@ public class ToolGetSceneManager : MonoBehaviour
                 {
                     toolUIListDispCanvas.isDisp = true;
                 }
-
-                // 取得可能ツールの表示設定
-                for (int i = 0; i < toolUIList.Count; i++)
+                else
                 {
-                    // マウスがツールの上に載ったら
-                    if (toolUIList[i].isPointerOn)
+                    // 取得可能ツールの表示設定
+                    for (int i = 0; i < toolUIList.Count; i++)
                     {
-                        // 拡大して説明文
-                        toolUIList[i].toScale = new Vector2(2, 2);
-                        explainText.inputText = toolDataBank.toolDataList[(int)toolUIList[i].thisTool].toolText;
-
-                        // 選択クリック
-                        if (Input.GetKeyDown(KeyCode.Mouse0))
+                        // マウスがツールの上に載ったら
+                        if (toolUIList[i].isPointerOn)
                         {
-                            isSelected = true;
-                            StartCoroutine(ToolSelected(toolUIList[i]));
+                            // 拡大して説明文
+                            toolUIList[i].toScale = new Vector2(2, 2);
+                            int toolIdx = (int)toolUIList[i].thisTool;
+                            if (explainText != null && toolDataBank != null && toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count)
+                            {
+                                explainText.inputText = toolDataBank.toolDataList[toolIdx].toolText;
+                            }
+
+                            // 選択クリック
+                            if (Input.GetKeyDown(KeyCode.Mouse0))
+                            {
+                                isSelected = true;
+                                StartCoroutine(ToolSelected(toolUIList[i]));
+                                break;
+                            }
                         }
-                    }
-                    else
-                    {
-                        toolUIList[i].toScale = new Vector2(1.5f, 1.5f);
+                        else
+                        {
+                            toolUIList[i].toScale = new Vector2(1.5f, 1.5f);
+                        }
                     }
                 }
             }
@@ -250,10 +258,18 @@ public class ToolGetSceneManager : MonoBehaviour
     public List<ToolTag> IntToDeck(List<int> _list)
     {
         List<ToolTag> toolDeckList = new List<ToolTag>();
+        if (_list == null || toolDataBank == null || toolDataBank.toolDataList == null)
+        {
+            return toolDeckList;
+        }
 
         for (int i = 0; i < _list.Count; i++)
         {
-            toolDeckList.Add(toolDataBank.toolDataList[_list[i]].toolTag);
+            int idx = _list[i];
+            if (idx >= 0 && idx < toolDataBank.toolDataList.Count)
+            {
+                toolDeckList.Add(toolDataBank.toolDataList[idx].toolTag);
+            }
         }
 
         return toolDeckList;
@@ -264,7 +280,15 @@ public class ToolGetSceneManager : MonoBehaviour
     // インスペクタで値が変更された時などに自動で呼ばれるメソッド
     private void OnValidate()
     {
+        if (sceneToLoad == null)
+        {
+            sceneToLoad = new List<string>();
+        }
         sceneToLoad.Clear();
+        if (sceneAsset == null)
+        {
+            return;
+        }
         foreach (var scene in sceneAsset)
         {
             if (scene != null)

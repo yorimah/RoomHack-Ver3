@@ -22,21 +22,34 @@ public class ToolEvent_HotReload : ToolEventBase, IToolEvent_ToolManager
 
     protected override void Execute()
     {
+        if (toolManager == null)
+        {
+            EventEnd();
+            return;
+        }
+
         var handData = toolManager.GetHandData();
-        if (handData.Count > 0)
+        if (handData != null && handData.Count > 0 && toolManager.toolDataBank != null && toolManager.toolDataBank.toolDataList != null)
         {
             int lowestCost = int.MaxValue;
-            int index = 0;
+            int index = -1;
             for (int i = 0; i < handData.Count; i++)
             {
-                int nowCost = toolManager.toolDataBank.toolDataList[(int)handData[i]].toolCost;
-                if (nowCost < lowestCost)
+                int toolIdx = (int)handData[i];
+                if (toolIdx >= 0 && toolIdx < toolManager.toolDataBank.toolDataList.Count)
                 {
-                    lowestCost = nowCost;
-                    index = i;
+                    int nowCost = toolManager.toolDataBank.toolDataList[toolIdx].toolCost;
+                    if (nowCost < lowestCost)
+                    {
+                        lowestCost = nowCost;
+                        index = i;
+                    }
                 }
             }
-            toolManager.HandTrash(index);
+            if (index >= 0)
+            {
+                toolManager.HandTrash(index);
+            }
         }
 
         toolManager.DeckDraw();
