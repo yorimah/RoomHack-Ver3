@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ViewerGenarater
@@ -52,8 +52,17 @@ public class ViewerGenarater
 
     public void ViewDestroy()
     {
-        mesh.Clear();
-        Object.Destroy(viewerObject);
+        if (mesh != null)
+        {
+            mesh.Clear();
+            Object.Destroy(mesh);
+            mesh = null;
+        }
+        if (viewerObject != null)
+        {
+            Object.Destroy(viewerObject);
+            viewerObject = null;
+        }
     }
 
     List<IHackObject> preViewHackObjects = new List<IHackObject>();

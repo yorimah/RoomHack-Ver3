@@ -23,25 +23,54 @@ public class ToolEvent_DeadRock : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     GameObject effect;
 
+    bool hasValidTarget;
+
     protected override void Enter()
     {
-        // 開始処理
-        EventAdd(hackTargetObject);
-
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        hasValidTarget = false;
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
 
         targetData = hackTargetObject.GetComponent<EnemyBase>();
-        startSpeed = targetData.moveCoefficient;
+        if (targetData == null)
+        {
+            EventEnd();
+            return;
+        }
 
+        hasValidTarget = true;
+        startSpeed = targetData.moveCoefficient;
+        if (hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+        {
+            foreach (var ev in hackObj.nowHackEvent)
+            {
+                if (ev is ToolEvent_DeadRock existing && existing != this && existing.hasValidTarget)
+                {
+                    startSpeed = existing.startSpeed;
+                    break;
+                }
+            }
+        }
+
+        EventAdd(hackTargetObject);
+        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
         timer = setTime;
     }
 
     protected override void Execute()
     {
+        if (!hasValidTarget || targetData == null || hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
+
         // 稼働処理
         targetData.moveCoefficient = 0;
         Tracking(hackTargetObject);
-
 
         // 終了条件
         timer -= GameTimer.Instance.GetScaledDeltaTime();
@@ -53,9 +82,30 @@ public class ToolEvent_DeadRock : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     protected override void Exit()
     {
-        // 終了処理
-        targetData.moveCoefficient = startSpeed;
+        if (hasValidTarget)
+        {
+            bool hasOtherActive = false;
+            if (hackTargetObject != null && hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+            {
+                foreach (var ev in hackObj.nowHackEvent)
+                {
+                    if (ev is ToolEvent_DeadRock other && other != this && other.isEventAct && other.hasValidTarget)
+                    {
+                        hasOtherActive = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasOtherActive && targetData != null)
+            {
+                targetData.moveCoefficient = startSpeed;
+            }
+        }
         EventRemove(hackTargetObject);
-        effect.GetComponent<ParticleSystem>().Stop();
+        if (effect != null && effect.TryGetComponent<ParticleSystem>(out var ps))
+        {
+            ps.Stop();
+        }
+        hasValidTarget = false;
     }
 }

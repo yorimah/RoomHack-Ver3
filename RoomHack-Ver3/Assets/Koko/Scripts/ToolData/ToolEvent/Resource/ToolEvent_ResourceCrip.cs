@@ -1,8 +1,8 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_ResourceCrip : ToolEventBase, IToolEvent_ToolManager
 {
-    public override ToolTag thisToolTag { get; set; } = ToolTag.none;
+    public override ToolTag thisToolTag { get; set; } = ToolTag.ResourceClip;
 
 
     // ToolManager

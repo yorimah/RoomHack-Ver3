@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 
 public class DroneMoveState : IEnemyState
@@ -34,6 +34,7 @@ public class DroneMoveState : IEnemyState
         if (playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(),enemy.PlayerPosition))
         {
             enemy.ChangeState(EnemyStateType.Shot);
+            return;
         }
         Vector2 nowPosition = enemy.transform.position;
         flipTimer += Time.deltaTime;

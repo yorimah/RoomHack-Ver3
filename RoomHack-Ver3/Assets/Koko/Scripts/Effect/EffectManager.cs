@@ -236,6 +236,10 @@ public class EffectManager : MonoBehaviour
 
         // エフェクト移動、起動
         useableEffect.transform.position = _pos;
+        if (numEffectPrefab != null)
+        {
+            useableEffect.transform.localScale = numEffectPrefab.transform.localScale;
+        }
         useableEffect.SetActive(true);
         TextMesh textMesh = useableEffect.GetComponent<TextMesh>();
         textMesh.color = new Color(1, 0, 0, 1);
@@ -249,7 +253,7 @@ public class EffectManager : MonoBehaviour
     {
         GameObject obj = ActEffect_Num(_num, _pos,_lifeTime);
         obj.GetComponent<TextMesh>().color = _color;
-        obj.transform.localScale *= new Vector2(_size, _size);
+        obj.transform.localScale *= _size;
         return obj;
     }
 

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 
 public class SpecialForceMoveState : IEnemyState
@@ -40,6 +40,7 @@ public class SpecialForceMoveState : IEnemyState
                 if (playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(), enemy.PlayerPosition))
                 {
                     enemy.ChangeState(EnemyStateType.Shot);
+                    return;
                 }
             }
         }
@@ -49,6 +50,7 @@ public class SpecialForceMoveState : IEnemyState
             if (!playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(),enemy.PlayerPosition))
             {
                 enemy.ChangeState(EnemyStateType.Reload);
+                return;
             }
         }
 

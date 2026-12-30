@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 public class SecurityRobotIdleState : IEnemyState
 {
     private EnemyBase enemy;
@@ -53,6 +53,10 @@ public class SecurityRobotIdleState : IEnemyState
     public void Execute()
     {
         EnemyView();
+        if (enemy.currentState != this)
+        {
+            return;
+        }
         MoveTypeChange();
     }
 
@@ -76,9 +80,9 @@ public class SecurityRobotIdleState : IEnemyState
                     Vector2 rightDir = enemy.transform.right;
                     Vector2 leftDir = -enemy.transform.right;
                     RaycastHit2D rightRangeRay = Physics2D.Raycast(enemy.transform.position, rightDir, 10, enemy.GetObstacleMask());
-                    float rightRange = Vector2.Distance(enemy.transform.position, rightRangeRay.point);
+                    float rightRange = rightRangeRay.collider != null ? rightRangeRay.distance : 10f;
                     RaycastHit2D leftRangeRay = Physics2D.Raycast(enemy.transform.position, leftDir, 10, enemy.GetObstacleMask());
-                    float leftRange = Vector2.Distance(enemy.transform.position, leftRangeRay.point);
+                    float leftRange = leftRangeRay.collider != null ? leftRangeRay.distance : 10f;
                     targetDir = rightRange >= leftRange ? rightDir : leftDir;
                     patrolMoveEnum = PatrolMoveEnum.turn;
                 }

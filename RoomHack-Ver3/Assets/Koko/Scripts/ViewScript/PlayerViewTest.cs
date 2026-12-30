@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -26,6 +26,13 @@ public class PlayerViewTest : MonoBehaviour
 
     private void Update()
     {
+        if (rayValue <= 1)
+        {
+            return;
+        }
+        viewPointList.Clear();
+        Items.Clear();
+
         Vector3 startPos = this.transform.position;
         float partRot = rayRot / (rayValue - 1);
         float nowRot = 0;
@@ -40,17 +47,12 @@ public class PlayerViewTest : MonoBehaviour
             {
                 Items.Add(result.point);
             }
-            else
+            else if (Items.Count > 0)
             {
-                if (Items != null)
-                {
-                    viewPointList.Add(Items);
-                    Items.Clear();
-                }
+                viewPointList.Add(new List<Vector2>(Items));
+                Items.Clear();
             }
             nowRot -= partRot;
         }
-
-
     }
 }

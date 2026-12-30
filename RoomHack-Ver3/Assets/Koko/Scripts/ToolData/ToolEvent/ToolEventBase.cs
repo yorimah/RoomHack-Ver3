@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public abstract class ToolEventBase : MonoBehaviour
 {
@@ -9,6 +9,7 @@ public abstract class ToolEventBase : MonoBehaviour
 
     public bool isEventAct { get; private set; } = false;
     private bool isSet = false;
+    public bool IsAvailable => !isEventAct && !isSet;
 
     public void EventStart()
     {
@@ -22,12 +23,18 @@ public abstract class ToolEventBase : MonoBehaviour
 
     protected void EventAdd(GameObject _gameObject)
     {
-        _gameObject.GetComponent<IHackObject>().nowHackEvent.Add(this);
+        if (_gameObject != null && _gameObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+        {
+            hackObj.nowHackEvent.Add(this);
+        }
     }
 
     protected void EventRemove(GameObject _gameObject)
     {
-        _gameObject.GetComponent<IHackObject>().nowHackEvent.Remove(this);
+        if (_gameObject != null && _gameObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+        {
+            hackObj.nowHackEvent.Remove(this);
+        }
     }
 
     //protected void Tracking(GameObject _gameObject)

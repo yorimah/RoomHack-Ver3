@@ -22,20 +22,50 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
 
     GameObject effect;
 
+    bool hasValidTarget;
+
     protected override void Enter()
     {
-        EventAdd(hackTargetObject);
-
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        hasValidTarget = false;
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
 
         targetData = hackTargetObject.GetComponent<EnemyBase>();
-        startInterval = targetData.shotIntervalTime;
+        if (targetData == null)
+        {
+            EventEnd();
+            return;
+        }
 
+        hasValidTarget = true;
+        startInterval = targetData.shotIntervalTime;
+        if (hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+        {
+            foreach (var ev in hackObj.nowHackEvent)
+            {
+                if (ev is ToolEvent_WeponGlitch existing && existing != this && existing.hasValidTarget)
+                {
+                    startInterval = existing.startInterval;
+                    break;
+                }
+            }
+        }
+
+        EventAdd(hackTargetObject);
+        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
         timer = setTime;
     }
 
     protected override void Execute()
     {
+        if (!hasValidTarget || targetData == null || hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
 
         // 稼働処理
         targetData.shotIntervalTime = 9999;
@@ -51,9 +81,31 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
 
     protected override void Exit()
     {
-        targetData.shotIntervalTime = startInterval;
+        if (hasValidTarget)
+        {
+            bool hasOtherActive = false;
+            if (hackTargetObject != null && hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+            {
+                foreach (var ev in hackObj.nowHackEvent)
+                {
+                    if (ev is ToolEvent_WeponGlitch other && other != this && other.isEventAct && other.hasValidTarget)
+                    {
+                        hasOtherActive = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasOtherActive && targetData != null)
+            {
+                targetData.shotIntervalTime = startInterval;
+            }
+        }
         EventRemove(hackTargetObject);
-        effect.GetComponent<ParticleSystem>().Stop();
+        if (effect != null && effect.TryGetComponent<ParticleSystem>(out var ps))
+        {
+            ps.Stop();
+        }
+        hasValidTarget = false;
     }
 
 }

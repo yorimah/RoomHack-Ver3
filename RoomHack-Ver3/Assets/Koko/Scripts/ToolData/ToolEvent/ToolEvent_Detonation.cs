@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -32,13 +32,13 @@ public class ToolEvent_Detonation : ToolEventBase, IToolEvent_Target/*, IToolEve
 
     protected override void Execute()
     {
-        Tracking(hackTargetObject);
-
-
-        if (granade == null)
+        if (granade == null || hackTargetObject == null)
         {
             EventEnd();
+            return;
         }
+
+        Tracking(hackTargetObject);
     }
 
     protected override void Exit()

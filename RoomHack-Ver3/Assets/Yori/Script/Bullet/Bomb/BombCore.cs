@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -26,29 +26,42 @@ public class BombCore : MonoBehaviour
 
 
     private CancellationTokenSource cancellationTokenSource;
-    public void Bomb()
+    public void Bomb(Action onComplete = null)
     {
-        SeManager.Instance.Play("Explosion");
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.Play("Explosion");
+        }
+        bombColliderRadial = 0f;
         bombBlast = Instantiate(blastGameObject, this.transform.position, Quaternion.identity).GetComponent<BombBlast>();
-        bomBlastCircleCollider = bombBlast.GetComponent<CircleCollider2D>();
+        if (bombBlast != null)
+        {
+            bombBlast.explosionPower = explosionPower;
+            bombBlast.explosionRadial = explosionRadial;
+            bombBlast.hitDamegeLayer = TryGetComponent<IDamageable>(out var selfDamageable) ? selfDamageable.hitDamegeLayer : 4;
+            bomBlastCircleCollider = bombBlast.GetComponent<CircleCollider2D>();
+            bombBlast.isExplosion = true;
+        }
+
+        cancellationTokenSource?.Cancel();
+        cancellationTokenSource?.Dispose();
         cancellationTokenSource = new CancellationTokenSource();
-        // コルーチン起動
         var linked = CancellationTokenSource.CreateLinkedTokenSource(
-        cancellationTokenSource.Token,
-        this.GetCancellationTokenOnDestroy()
-         );
-        _ = Explasion(linked.Token);
-        bombBlast.isExplosion = true;
+            cancellationTokenSource.Token,
+            this.GetCancellationTokenOnDestroy()
+        );
+        _ = Explasion(linked, onComplete);
     }
     float bombColliderRadial;
 
-    public async UniTask Explasion(CancellationToken token)
+    public async UniTask Explasion(CancellationTokenSource linkedCts, Action onComplete = null)
     {
+        var token = linkedCts.Token;
         try
         {
             while (bombColliderRadial < explosionRadial)
             {
-                bombColliderRadial += 4 * GameTimer.Instance.GetScaledDeltaTime();
+                bombColliderRadial += 4 * (GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime);
                 token.ThrowIfCancellationRequested();
                 if (bomBlastCircleCollider != null)
                 {
@@ -63,12 +76,12 @@ public class BombCore : MonoBehaviour
             }
             while (bombColliderRadial > 0)
             {
-                bombColliderRadial -= 4 * GameTimer.Instance.GetScaledDeltaTime();
+                bombColliderRadial -= 4 * (GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime);
                 token.ThrowIfCancellationRequested();
                 if (bomBlastCircleCollider != null)
                 {
-                    ExplosionRadius(bombColliderRadial);
-                    bomBlastCircleCollider.radius = bombColliderRadial;
+                    ExplosionRadius(Mathf.Max(0f, bombColliderRadial));
+                    bomBlastCircleCollider.radius = Mathf.Max(0f, bombColliderRadial);
                 }
                 else
                 {
@@ -76,15 +89,23 @@ public class BombCore : MonoBehaviour
                 }
                 await UniTask.Yield(cancellationToken: token);
             }
-            bombBlast.gameObject.SetActive(false);
-            meshObject.SetActive(false);
         }
         catch (OperationCanceledException)
         {
-
-            throw;
         }
-
+        finally
+        {
+            if (bombBlast != null)
+            {
+                bombBlast.gameObject.SetActive(false);
+            }
+            if (meshObject != null)
+            {
+                meshObject.SetActive(false);
+            }
+            linkedCts.Dispose();
+            onComplete?.Invoke();
+        }
     }
     protected void MeshInit()
     {

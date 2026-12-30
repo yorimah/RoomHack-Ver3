@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -10,7 +10,7 @@ public class HandSizeUp : MonoBehaviour,ICardType
     public PlayerSaveData Choiced(PlayerSaveData _data)
     {
         data = _data;
-        data.ramRecovery += 0.5f * cardLevel;
+        data.maxHandSize += cardLevel;
         return data;
     }
 }

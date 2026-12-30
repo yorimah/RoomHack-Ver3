@@ -58,7 +58,7 @@ public class DeckSystem : MonoBehaviour
 
         for (int i = 0; i < _tools.Count; i++)
         {
-            int rand = Random.Range(0, i);
+            int rand = Random.Range(0, i + 1);
 
             //Debug.Log("範囲0-" + i+ " 場所" + rand + "に" + tools[i] + "をインサート");
 

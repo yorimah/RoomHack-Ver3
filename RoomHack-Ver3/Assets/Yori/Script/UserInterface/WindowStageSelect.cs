@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Zenject;
@@ -45,10 +45,15 @@ public class WindowStageSelect : WindowSystem
     public void Accept()
     {
         PlayerSaveData saveData = SaveManager.Instance.Load();
+        if (saveData == null)
+        {
+            return;
+        }
         saveData.selectStageNo = setStageNo;
         saveData.nowFloor = 0;
         statusSave.HitPointInit();
-        SaveManager.Instance.Save(statusSave.playerSave());
+        saveData.nowHitPoint = saveData.maxHitPoint;
+        SaveManager.Instance.Save(saveData);
         SceneManager.LoadScene(loader.NextFloorSceneLoad());
     }
 

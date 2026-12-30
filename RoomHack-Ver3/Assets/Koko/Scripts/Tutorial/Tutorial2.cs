@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using UnityEngine.SceneManagement;
@@ -223,7 +223,7 @@ public class Tutorial2 : MonoBehaviour
                 }
 
                 // 説明開始条件
-                if (camPosCon.targetObject != true) isExplain = true;
+                if (camPosCon.targetObject != null) isExplain = true;
 
                 // 説明終了条件
                 if (timer > 1 && Input.anyKeyDown)

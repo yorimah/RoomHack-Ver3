@@ -24,32 +24,54 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     GameObject effect;
 
+    bool hasValidTarget;
+
     protected override void Enter()
     {
-        EventAdd(hackTargetObject);
-
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        hasValidTarget = false;
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
 
         targetData = hackTargetObject.GetComponent<EnemyBase>();
-        startArmor = targetData.armorInt;
+        if (targetData == null)
+        {
+            EventEnd();
+            return;
+        }
 
+        hasValidTarget = true;
+        startArmor = targetData.armorInt;
+        if (hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+        {
+            foreach (var ev in hackObj.nowHackEvent)
+            {
+                if (ev is ToolEvent_Armorust existing && existing != this && existing.hasValidTarget)
+                {
+                    startArmor = existing.startArmor;
+                    break;
+                }
+            }
+        }
+
+        EventAdd(hackTargetObject);
+        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
         timer = setTime;
     }
 
     protected override void Execute()
     {
+        if (!hasValidTarget || targetData == null || hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
+
         // 稼働処理
-        if (startArmor - disArmor < 0)
-        {
-            targetData.armorInt = 0;
-        }
-        else
-        {
-            targetData.armorInt = startArmor - disArmor;
-        }
-
+        targetData.armorInt = Mathf.Max(0, startArmor - disArmor);
         Tracking(hackTargetObject);
-
 
         // 終了条件
         timer -= GameTimer.Instance.GetScaledDeltaTime();
@@ -61,8 +83,30 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     protected override void Exit()
     {
-        targetData.armorInt = startArmor;
+        if (hasValidTarget)
+        {
+            bool hasOtherActive = false;
+            if (hackTargetObject != null && hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
+            {
+                foreach (var ev in hackObj.nowHackEvent)
+                {
+                    if (ev is ToolEvent_Armorust other && other != this && other.isEventAct && other.hasValidTarget)
+                    {
+                        hasOtherActive = true;
+                        break;
+                    }
+                }
+            }
+            if (!hasOtherActive && targetData != null)
+            {
+                targetData.armorInt = startArmor;
+            }
+        }
         EventRemove(hackTargetObject);
-        effect.GetComponent<ParticleSystem>().Stop();
+        if (effect != null && effect.TryGetComponent<ParticleSystem>(out var ps))
+        {
+            ps.Stop();
+        }
+        hasValidTarget = false;
     }
 }

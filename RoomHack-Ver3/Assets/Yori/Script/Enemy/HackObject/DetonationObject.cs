@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
 public class DetonationObject : BombCore, IHackObject, IDamageable
@@ -76,19 +76,21 @@ public class DetonationObject : BombCore, IHackObject, IDamageable
             HitStopper.Instance.StopTime(hitStop);
         }
     }
+    private bool isDead = false;
+
     public void Die()
     {
+        if (isDead)
+        {
+            return;
+        }
+        isDead = true;
         _ = DieBomb();
     }
 
     public async UniTask DieBomb()
     {
-        //ExplosionRadius();
-
-        await UniTask.Yield();
-
-        Bomb();
-
-        gameObject.SetActive(false);
+        await UniTask.Yield(cancellationToken: this.GetCancellationTokenOnDestroy());
+        Bomb(() => gameObject.SetActive(false));
     }
 }

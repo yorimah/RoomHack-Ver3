@@ -43,26 +43,24 @@ public class PlayerStateContoller
         Update();
     }
 
+    private bool isDisposed = false;
+
     public async void Update()
     {
-        while (true)
+        var token = cancellationTokenSource.Token;
+        while (!isDisposed && !token.IsCancellationRequested)
         {
             try
             {
-                await currentState.Execute().AttachExternalCancellation(cancellationTokenSource.Token);
-                await globalState.Execute().AttachExternalCancellation(cancellationTokenSource.Token);
-                await UniTask.Yield();
+                await currentState.Execute().AttachExternalCancellation(token);
+                await globalState.Execute().AttachExternalCancellation(token);
+                await UniTask.Yield(PlayerLoopTiming.Update, token);
             }
             catch (OperationCanceledException)
             {
-
-            }
-            finally
-            {
-                cancellationTokenSource = new();
+                break;
             }
         }
-
     }
 
     public void ChangeState(PlayerStateType type)
@@ -81,7 +79,19 @@ public class PlayerStateContoller
 
     public void DieChangeState()
     {
-        cancellationTokenSource.Cancel();
+        cancellationTokenSource?.Cancel();
         ChangeState(PlayerStateType.Die);
+    }
+
+    public void Dispose()
+    {
+        if (isDisposed)
+        {
+            return;
+        }
+        isDisposed = true;
+        cancellationTokenSource?.Cancel();
+        cancellationTokenSource?.Dispose();
+        cancellationTokenSource = null;
     }
 }

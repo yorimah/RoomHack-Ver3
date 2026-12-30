@@ -59,17 +59,19 @@ public class EffectScreenManager : MonoBehaviour
     IEnumerator FadeSequence(int _index, float _ratio)
     {
         // エラーチェック
-        if (_ratio != 1)
+        if (_ratio > 0f && _ratio != 1f)
         {
             // フェードインかアウトか判定
-            bool isFadeOut = true;
-            if (_ratio > 1) isFadeOut = false;
+            bool isFadeOut = _ratio < 1f;
+            if (!isFadeOut && screenList[_index].color.a <= 0f)
+            {
+                SetScreenOpacity(_index, 0.01f);
+            }
 
             bool isFadeNow = true;
 
-            while (isFadeNow)
+            while (isFadeNow && screenList[_index] != null)
             {
-                //Debug.Log("wawawa");
                 // 数値変更
                 float transparency = screenList[_index].color.a;
                 transparency *= _ratio;
@@ -86,7 +88,7 @@ public class EffectScreenManager : MonoBehaviour
                 }
                 else
                 {
-                    if (screenList[_index].color.a > 1)
+                    if (screenList[_index].color.a >= 1f)
                     {
                         SetScreenOpacity(_index, 1);
                         isFadeNow = false;
@@ -95,10 +97,11 @@ public class EffectScreenManager : MonoBehaviour
                 
                 yield return null;
             }
+            activeFadeCoroutines.Remove(_index);
         }
         else
         {
-            Debug.LogError("_ratioに1いれるな、いみねーぞ");
+            Debug.LogError("_ratioに0以下や1は指定できません");
         }
     }
 }

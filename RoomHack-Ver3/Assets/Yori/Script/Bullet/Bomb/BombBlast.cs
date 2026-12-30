@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 public class BombBlast : MonoBehaviour
 {
     public float explosionRadial;
@@ -20,9 +20,10 @@ public class BombBlast : MonoBehaviour
             {
                 if (hitDamegeLayer != damage.hitDamegeLayer)
                 {
-                    RaycastHit2D hit = Physics2D.Raycast(transform.position, collision.transform.position - transform.position);
-                    ///Debug.DrawRay(transform.position, collision.transform.position - transform.position);
-                    if (hit.collider.gameObject == collision.gameObject)
+                    Vector2 dir = collision.transform.position - transform.position;
+                    float dist = dir.magnitude;
+                    RaycastHit2D hit = Physics2D.Raycast(transform.position, dir, dist);
+                    if (hit.collider != null && hit.collider.gameObject == collision.gameObject)
                     {
                         damage.HitDmg(explosionPower, 0);
                         //EffectManager.Instance.ActEffect_Num(explosionPower, this.transform.position, 1f);

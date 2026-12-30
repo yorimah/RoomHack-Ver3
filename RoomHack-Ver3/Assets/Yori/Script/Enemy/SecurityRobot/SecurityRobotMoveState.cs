@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 public class SecurityRobotMoveState : IEnemyState
 {
@@ -54,6 +54,7 @@ public class SecurityRobotMoveState : IEnemyState
         if (playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(), enemy.PlayerPosition))
         {
             enemy.ChangeState(EnemyStateType.Shot);
+            return;
         }
         if (Physics2D.Raycast(enemy.transform.position, enemyRigidBody.linearVelocity, checkDistance, enemy.GetObstacleMask()))
         {

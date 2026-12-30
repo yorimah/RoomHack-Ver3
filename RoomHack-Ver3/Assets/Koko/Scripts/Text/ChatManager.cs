@@ -207,19 +207,36 @@ public class ChatManager : MonoBehaviour
 
     public async UniTask PopUpWindow()
     {
+        if (windowRect == null || windowSize.x <= 0f || windowSize.y <= 0f)
+        {
+            if (windowRect != null)
+            {
+                windowRect.localPosition = popPostion;
+                windowRect.sizeDelta = windowSize;
+            }
+            return;
+        }
+
+        var token = this.GetCancellationTokenOnDestroy();
         windowRect.localPosition = popPostion;
         windowRect.sizeDelta += new Vector2(0, 10);
-        while (windowRect.rect.width < windowSize.x)
+        try
         {
-            windowRect.sizeDelta += new Vector2(windowSize.x / 10, 0);
-            await UniTask.WaitForSeconds(waitSeconds);
+            while (windowRect.rect.width < windowSize.x)
+            {
+                windowRect.sizeDelta += new Vector2(windowSize.x / 10f, 0);
+                await UniTask.WaitForSeconds(waitSeconds, cancellationToken: token);
+            }
+            while (windowRect.rect.height < windowSize.y)
+            {
+                windowRect.sizeDelta += new Vector2(0, windowSize.y / 10f);
+                await UniTask.WaitForSeconds(waitSeconds, cancellationToken: token);
+            }
+            windowRect.sizeDelta = windowSize;
         }
-        while (windowRect.rect.height < windowSize.y)
+        catch (System.OperationCanceledException)
         {
-            windowRect.sizeDelta += new Vector2(0, windowSize.y / 10);
-            await UniTask.WaitForSeconds(waitSeconds);
         }
-        windowRect.sizeDelta = windowSize;
     }
 
 }

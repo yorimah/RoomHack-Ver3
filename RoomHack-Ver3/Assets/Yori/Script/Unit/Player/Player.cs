@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 public class Player : MonoBehaviour, IHackObject
 {
@@ -7,8 +7,8 @@ public class Player : MonoBehaviour, IHackObject
     public int hitDamegeLayer { get; set; } = 1;
 
     // ハッキング初期化
-    public List<ToolType> cantHackToolType { get; set; }
-    public List<ToolEventBase> nowHackEvent { get; set; }
+    public List<ToolType> cantHackToolType { get; set; } = new List<ToolType>();
+    public List<ToolEventBase> nowHackEvent { get; set; } = new List<ToolEventBase>();
     public bool CanHack { get; set; } = true;
 
     public int maxBullet;

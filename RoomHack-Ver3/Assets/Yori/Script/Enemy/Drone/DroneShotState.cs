@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 
 public class DroneShotState : IEnemyState
@@ -44,6 +44,7 @@ public class DroneShotState : IEnemyState
         if (!playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(),enemy.PlayerPosition))
         {
             enemy.ChangeState(EnemyStateType.Move);
+            return;
         }
         Vector2 nowPosition = enemy.transform.position;
         flipTimer += Time.deltaTime;
@@ -91,6 +92,11 @@ public class DroneShotState : IEnemyState
                 }
                 break;
             case ShotSection.shot:
+                if (enemy.NOWBULLET <= 0)
+                {
+                    enemy.ChangeState(EnemyStateType.Reload);
+                    return;
+                }
                 if (enemy.shotIntervalTime >= 100)
                 {
                     shotSection++;
@@ -100,7 +106,7 @@ public class DroneShotState : IEnemyState
                     // 拡散率加算
                     enemy.diffusionRate += enemy.recoil;
                     // 拡散率を固定、下限enemy.minDiffusionRate、上限 enemy.maxDiffusionRate
-                    Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
+                    enemy.diffusionRate = Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
                     // 射撃
                     bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, enemy.diffusionRate);
 

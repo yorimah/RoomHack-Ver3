@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class RamRecovaryUp : MonoBehaviour, ICardType
 {
@@ -8,7 +8,7 @@ public class RamRecovaryUp : MonoBehaviour, ICardType
     public PlayerSaveData Choiced(PlayerSaveData _data)
     {
         data = _data;
-        data.ramRecovery += 0.5f * cardLevel;
+        data.ramRecovery = Mathf.Max(0.01f, data.ramRecovery - 0.5f * cardLevel);
         return data;
     }
 }

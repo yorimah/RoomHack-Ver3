@@ -34,6 +34,7 @@ public class SpecialForceReloadState : IEnemyState
         if (nowHP != enemy.NowHitPoint)
         {
             enemy.ChangeState(EnemyStateType.Move);
+            return;
         }
         timer += GameTimer.Instance.GetScaledDeltaTime();
         float reloadTime = enemy.gunData != null ? enemy.gunData.ReloadTime : 3f;

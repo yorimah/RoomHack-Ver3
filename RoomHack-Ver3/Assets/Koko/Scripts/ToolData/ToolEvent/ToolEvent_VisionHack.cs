@@ -42,6 +42,11 @@ public class ToolEvent_VisionHack : ToolEventBase, IToolEvent_Target
 
     protected override void Enter()
     {
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
         EventAdd(hackTargetObject);
         halfViewerGenarater = new(meshPrefab, this.gameObject, targetLm, segment, viewDistance);
         circleViewerGenarater = new(meshPrefab, this.gameObject, targetLm, segment, 0.5f);
@@ -53,28 +58,35 @@ public class ToolEvent_VisionHack : ToolEventBase, IToolEvent_Target
         }
         else
         {
+            enemy = null;
             notEnemy = true;
         }
     }
 
     protected override void Execute()
     {
-        halfViewerGenarater.CircleViewerUpdate(transform.up, diffusionRate);
-        circleViewerGenarater.CircleViewerUpdate(transform.up, 360);
-        if (!notEnemy)
+        if (hackTargetObject == null || (!notEnemy && (enemy == null || enemy.isDead)))
         {
-            if (enemy.isDead)
-            {
-                EventEnd();
-            }
+            EventEnd();
+            return;
         }
+        halfViewerGenarater?.CircleViewerUpdate(transform.up, diffusionRate);
+        circleViewerGenarater?.CircleViewerUpdate(transform.up, 360);
         Tracking(hackTargetObject);
     }
 
     protected override void Exit()
     {
         halfViewerGenarater?.ViewDestroy();
+        halfViewerGenarater = null;
         circleViewerGenarater?.ViewDestroy();
+        circleViewerGenarater = null;
         EventRemove(hackTargetObject);
+    }
+
+    private void OnDestroy()
+    {
+        halfViewerGenarater?.ViewDestroy();
+        circleViewerGenarater?.ViewDestroy();
     }
 }

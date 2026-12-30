@@ -1,5 +1,6 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -26,9 +27,11 @@ public interface IPlayerInput
         return isReload;
     }
 }
-public class PlayerInput : IPlayerInput
+public class PlayerInput : IPlayerInput, IDisposable
 {
     private GameInputs gameInput;
+    private CancellationTokenSource cts;
+    private bool isDisposed = false;
 
     public Vector2 _moveInputValue { get; private set; }
 
@@ -38,6 +41,7 @@ public class PlayerInput : IPlayerInput
     public bool isReload { get; private set; }
     public PlayerInput()
     {
+        cts = new CancellationTokenSource();
         gameInput = new GameInputs();
         // Actionイベント登録
         // Move
@@ -53,7 +57,7 @@ public class PlayerInput : IPlayerInput
         gameInput.Player.Reload.started += OnReload;
         gameInput.Player.Reload.canceled += ReleseReload;
         gameInput.Enable();
-        Updata();
+        _ = Updata(cts.Token);
     }
     private void OnMove(InputAction.CallbackContext context)
     {
@@ -71,7 +75,7 @@ public class PlayerInput : IPlayerInput
     }
     private void OnClick(InputAction.CallbackContext context)
     {
-        if (GameTimer.Instance.playTime != 0)
+        if (GameTimer.Instance != null && GameTimer.Instance.playTime != 0)
         {
             isClick = true;
         }
@@ -82,22 +86,52 @@ public class PlayerInput : IPlayerInput
         isClick = false;
     }
 
-    private async void Updata()
+    private async UniTaskVoid Updata(CancellationToken token)
     {
-        while (true)
+        try
         {
-            await UniTask.Yield();
-            if (Input.GetKeyDown(KeyCode.Space))
+            while (!token.IsCancellationRequested)
             {
-                ChangeState();
+                await UniTask.Yield(PlayerLoopTiming.Update, token);
+                if (Input.GetKeyDown(KeyCode.Space))
+                {
+                    ChangeState?.Invoke();
+                }
             }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    public void Dispose()
+    {
+        if (isDisposed)
+        {
+            return;
+        }
+        isDisposed = true;
+        cts?.Cancel();
+        cts?.Dispose();
+        cts = null;
+
+        if (gameInput != null)
+        {
+            gameInput.Player.Move.started -= OnMove;
+            gameInput.Player.Move.performed -= OnMove;
+            gameInput.Player.Move.canceled -= OnMove;
+            gameInput.Player.Click.started -= OnClick;
+            gameInput.Player.Click.canceled -= OffClick;
+            gameInput.Player.Reload.started -= OnReload;
+            gameInput.Player.Reload.canceled -= ReleseReload;
+            gameInput.Disable();
+            gameInput.Dispose();
+            gameInput = null;
         }
     }
 
     public void OnDestroy()
     {
-        // 自身でインスタンス化したActionクラスはIDisposableを実装しているので、
-        // 必ずDisposeする必要がある
-        gameInput?.Dispose();
+        Dispose();
     }
 }

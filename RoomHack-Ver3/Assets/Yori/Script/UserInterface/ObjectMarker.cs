@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,19 +16,25 @@ public class ObjectMarker : MonoBehaviour
     // オブジェクト位置のオフセット
     [SerializeField] private Vector3 _worldOffset;
 
-    private RectTransform _parentUI;
+    [SerializeField] private RectTransform _parentUI;
     public void Initialize(Transform target, Camera targetCamera = null)
     {
         _target = target;
         _targetCamera = targetCamera != null ? targetCamera : Camera.main;
+        if (_parentUI == null && _targetUI != null)
+        {
+            _parentUI = _targetUI.parent as RectTransform;
+        }
 
-        OnUpdatePosition() ;
+        OnUpdatePosition();
     }
     private void Awake()
     {
         // カメラが指定されていなければメインカメラにする
         if (_targetCamera == null)
             _targetCamera = Camera.main;
+        if (_parentUI == null && _targetUI != null)
+            _parentUI = _targetUI.parent as RectTransform;
     }
 
     // UIの位置を毎フレーム更新
@@ -40,6 +46,11 @@ public class ObjectMarker : MonoBehaviour
     // UIの位置を更新する
     private void OnUpdatePosition()
     {
+        if (_target == null || _targetCamera == null || _targetUI == null || _parentUI == null)
+        {
+            return;
+        }
+
         // オブジェクトの位置
         var targetWorldPos = _target.position + _worldOffset;
 

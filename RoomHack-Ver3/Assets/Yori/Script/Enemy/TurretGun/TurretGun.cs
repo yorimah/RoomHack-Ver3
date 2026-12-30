@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 public class TurretGun : EnemyBase
 {
     public void Start()
@@ -11,6 +11,7 @@ public class TurretGun : EnemyBase
         { EnemyStateType.Idle, new IdleState(this) },
         { EnemyStateType.Move, new TurretGunMoveState(this) },
         { EnemyStateType.Shot, new TurretGunShotState(this) },
+        { EnemyStateType.Reload, new ReloadState(this) },
         { EnemyStateType.Die, new DieState(this) },
     };
         statetype = EnemyStateType.Idle;

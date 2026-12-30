@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Zenject;
 
 public class PlayerCore : MonoBehaviour, IDamageable
@@ -61,8 +61,13 @@ public class PlayerCore : MonoBehaviour, IDamageable
 
     public void Die()
     {
-        playerStateContoller.DieChangeState();
-        setPlayerDied.DieSet();
+        playerStateContoller?.DieChangeState();
+        setPlayerDied?.DieSet();
+    }
+
+    private void OnDestroy()
+    {
+        playerStateContoller?.Dispose();
     }
 
     public void HitDmg(int dmg, float hitStop)

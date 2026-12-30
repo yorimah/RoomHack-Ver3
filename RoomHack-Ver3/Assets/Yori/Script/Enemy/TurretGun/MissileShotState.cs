@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class MissileShotState : IEnemyState
 {
@@ -84,6 +84,7 @@ public class MissileShotState : IEnemyState
                 {
                     if (missileCoolTime <= timer)
                     {
+                        timer = 0;
                         shotSection = ShotSection.aim;
                     }
                 }

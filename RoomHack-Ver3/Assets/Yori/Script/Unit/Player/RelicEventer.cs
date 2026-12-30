@@ -269,7 +269,7 @@ public class HalfHitPointEffectBase : IRelicEvent
     protected IGetHitPoint getHitPoint;
     public RelicName relicName { get; private set; }
 
-    public bool IsEventTrigger { get; private set; }
+    public bool IsEventTrigger { get; protected set; }
     public HalfHitPointEffectBase(IGetHitPoint _getHitPoint, RelicName relicName)
     {
         this.relicName = relicName;
@@ -278,19 +278,15 @@ public class HalfHitPointEffectBase : IRelicEvent
 
     public virtual void RelicEventAction()
     {
-        if (RelicEventTrigger())
+        if (!IsEventTrigger && RelicEventTrigger())
         {
+            IsEventTrigger = true;
             Debug.Log(relicName + " : が起動したよ");
         }
     }
     public bool RelicEventTrigger()
     {
-        if (getHitPoint.MaxHitPoint / 2 >= getHitPoint.NowHitPoint)
-        {
-            IsEventTrigger = true;
-            return true;
-        }
-        return false;
+        return getHitPoint != null && getHitPoint.MaxHitPoint * 0.5f >= getHitPoint.NowHitPoint;
     }
 }
 
@@ -303,8 +299,9 @@ public class HalfMoveSpeed : HalfHitPointEffectBase
     }
     public override void RelicEventAction()
     {
-        if (RelicEventTrigger() && !IsEventTrigger)
+        if (!IsEventTrigger && RelicEventTrigger())
         {
+            IsEventTrigger = true;
             setMoveSpeed.MoveSpeedUp(2.5f);
         }
     }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public class ToolEventManager : MonoBehaviour
@@ -15,7 +15,7 @@ public class ToolEventManager : MonoBehaviour
         // 未使用イベントを検索
         foreach (var item in eventPool)
         {
-            if (item.thisToolTag == _event.thisToolTag && !item.isEventAct)
+            if (item != null && item.thisToolTag == _event.thisToolTag && item.IsAvailable)
             {
                 playEvent = item;
                 break;

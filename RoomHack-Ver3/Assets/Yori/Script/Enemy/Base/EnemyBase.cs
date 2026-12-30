@@ -95,7 +95,7 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
     [SerializeField, Header("MaxHP")]
     private int SerializeMaxHp;
 
-    public Rigidbody2D rigidbody;
+    public new Rigidbody2D rigidbody;
     public void Awake()
     {
         GunDataInit();
@@ -125,9 +125,12 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
     void Update()
     {
         currentState?.Execute();
-        rigidbody.linearVelocity *= moveCoefficient;
-        diffusionRate = Mathf.Clamp(diffusionRate, minDiffusionRate, maxDiffusionRate);
+        if (rigidbody != null)
+        {
+            rigidbody.linearVelocity *= Mathf.Pow(Mathf.Max(0f, moveCoefficient), Time.deltaTime * 60f);
+        }
         diffusionRate -= diffusionRate * GameTimer.Instance.GetScaledDeltaTime();
+        diffusionRate = Mathf.Clamp(diffusionRate, minDiffusionRate, maxDiffusionRate);
     }
 
     public void ChangeState(EnemyStateType type)
@@ -144,6 +147,10 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
 
     public void Die()
     {
+        if (isDead)
+        {
+            return;
+        }
         setScoreDestroy.AddScoreDestroy(1);
         //setEnemeyList.EnemyListRemove(this);
         isDead = true;

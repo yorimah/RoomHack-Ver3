@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 public class TurretGunShotState : IEnemyState
 {
@@ -60,6 +60,11 @@ public class TurretGunShotState : IEnemyState
                 }
                 break;
             case ShotSection.shot:
+                if (enemy.NOWBULLET <= 0)
+                {
+                    enemy.ChangeState(EnemyStateType.Reload);
+                    return;
+                }
                 if (enemy.shotIntervalTime >= 100)
                 {
                     shotSection++;
@@ -69,7 +74,7 @@ public class TurretGunShotState : IEnemyState
                     // 拡散率加算
                     diffusionRate += enemy.recoil;
                     // 拡散率を固定、下限enemy.minDiffusionRate、上限 enemy.maxDiffusionRate
-                    Mathf.Clamp(diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
+                    diffusionRate = Mathf.Clamp(diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
                     // 射撃
                     bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, diffusionRate);
 

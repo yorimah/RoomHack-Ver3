@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Zenject;
 
 public class Missile : BombCore, IDamageable
@@ -62,15 +62,32 @@ public class Missile : BombCore, IDamageable
         effect = EffectManager.Instance.ActEffect_Trace(EffectManager.EffectType.MissileFire, this.gameObject,　Vector2.zero, -90);
     }
 
+    bool isExploded = false;
+
     private void Update()
     {
+        if (isExploded)
+        {
+            return;
+        }
+
         // 爆発範囲表示
-       
         if (isFire)
         {
-            // 爆発
-            Explosion();
-            Die();
+            isExploded = true;
+            if (SeManager.Instance != null)
+            {
+                SeManager.Instance.StopImmediately("MissleMove");
+            }
+            if (spriteRen != null) spriteRen.enabled = false;
+            if (TryGetComponent<Collider2D>(out var col)) col.enabled = false;
+            rb.linearVelocity = Vector2.zero;
+            colorAlpha = 0;
+            Bomb(() =>
+            {
+                if (meshObject != null) Destroy(meshObject);
+                Destroy(gameObject);
+            });
         }
         else
         {
@@ -102,12 +119,14 @@ public class Missile : BombCore, IDamageable
     {
         if (collision.gameObject.TryGetComponent<IDamageable>(out var damage))
         {
-            SeManager.Instance.StopImmediately("MissileMove");
             // 撃ったやつの種類以外に当たって爆発
             if (hitDamegeLayer != damage.hitDamegeLayer)
             {
+                if (SeManager.Instance != null)
+                {
+                    SeManager.Instance.StopImmediately("MissleMove");
+                }
                 EffectManager.Instance.ActEffect(EffectManager.EffectType.Bomb, this.transform.position, 0, true);
-                SeManager.Instance.Play("Explosion");
                 isFire = true;
             }
         }

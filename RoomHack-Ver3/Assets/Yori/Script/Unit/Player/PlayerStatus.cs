@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
 public enum SpecialAction
@@ -14,7 +15,7 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
     IGetPlayerDie, ISetPlayerDied, IHaveGun, IGetPlayerScore, ISetScoreDestroy,
     IStatusSave, IRelicStatusEffect, ISetRelicList, IGetRelicList, ISetHitPoint,
     IGetHitPoint, ISetMoveSpeed, IGetSaveData, ISetPlayerSpecialAction, ISetMoneyNum,
-    IGetMoneyNum, IGetTrace, ISetTrace, IFloorData
+    IGetMoneyNum, IGetTrace, ISetTrace, IFloorData, IDisposable
 {
 
     public float Trace { get; private set; }
@@ -99,7 +100,8 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
         RamRecovary = saveData.ramRecovery;
         HandMaxSize = saveData.maxHandSize;
         IsReboot = true;
-        _ = RamUpdate();
+        ramUpdateCts = new CancellationTokenSource();
+        _ = RamUpdate(ramUpdateCts.Token);
         DeckList = saveData.deckList;
 
         baseMoveSpeed = saveData.moveSpeed;
@@ -145,6 +147,7 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
         saveData.maney = HaveMoney;
         saveData.trace = Trace;
         saveData.nowFloor = NowFloor;
+        saveData.selectStageNo = SelectStageNo;
         return saveData;
     }
 
@@ -154,7 +157,7 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
         {
             if (specialActionList.Contains(SpecialAction.AllOver))
             {
-                DamageHitPoint(RamNow - useRam * 10);
+                DamageHitPoint((useRam - RamNow) * 10f);
                 RamNow = 0;
             }
             else
@@ -206,26 +209,47 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
         }
     }
 
-    public async UniTask RamUpdate()
+    public async UniTask RamUpdate(CancellationToken token)
     {
-        while (true)
+        try
         {
-            // IsRebootがtrueならRamRecovaryの時間まで待機して、Ramを初期値に戻す。
-            if (IsReboot)
+            while (!token.IsCancellationRequested)
             {
-                RamNow = 0;
-                RebootTimer += GameTimer.Instance.GetScaledDeltaTime();
-
-                if (RebootTimer >= RamRecovary)
+                // IsRebootがtrueならRamRecovaryの時間まで待機して、Ramを初期値に戻す。
+                if (IsReboot)
                 {
-                    RamNow = RamCapacity;
+                    RamNow = 0;
+                    RebootTimer += GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : 0f;
 
-                    RebootTimer = 0;
-                    IsRebootSet(false);
+                    if (RebootTimer >= RamRecovary)
+                    {
+                        RamNow = RamCapacity;
+
+                        RebootTimer = 0;
+                        IsRebootSet(false);
+                    }
                 }
+                await UniTask.Yield(PlayerLoopTiming.Update, token);
             }
-            await UniTask.Yield();
         }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private CancellationTokenSource ramUpdateCts;
+    private bool isDisposed = false;
+
+    public void Dispose()
+    {
+        if (isDisposed)
+        {
+            return;
+        }
+        isDisposed = true;
+        ramUpdateCts?.Cancel();
+        ramUpdateCts?.Dispose();
+        ramUpdateCts = null;
     }
     public void IsRebootSet(bool setBool)
     {
@@ -293,7 +317,7 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
 
     public void MovePlus(int plusNum)
     {
-        MoveSpeed += plusNum;
+        plusMoveSpeed += plusNum;
     }
 
     public void RamHeal(int healNum)
@@ -476,7 +500,7 @@ public interface IUseableRam
 
     public int HandMaxSize { get; }
 
-    public UniTask RamUpdate();
+    public UniTask RamUpdate(CancellationToken token);
 
     public void IsRebootSet(bool setBoll);
 }

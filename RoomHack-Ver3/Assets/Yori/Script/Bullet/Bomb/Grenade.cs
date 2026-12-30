@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class Grenade : BombCore
 {
@@ -18,6 +18,8 @@ public class Grenade : BombCore
     private CircleCollider2D granadeCollider;
     bool isExplosion;
 
+    bool isExploded = false;
+
     public void Start()
     {
         granadeCollider = GetComponent<CircleCollider2D>();
@@ -27,28 +29,34 @@ public class Grenade : BombCore
         MeshInit();
         SeManager.Instance.Play("BomCount");
         isExplosion = false;
+        isExploded = false;
     }
 
     private void Update()
     {
-        // 爆発範囲表示
+        if (isExploded)
+        {
+            return;
+        }
 
+        // 爆発範囲表示
         if (timer >= explosionTimer)
         {
-            //爆発
+            // 爆発（爆風完了後に破棄）
+            isExploded = true;
+            isExplosion = true;
             colorAlpha = 1;
-            Destroy(gameObject, 1f);
-            Destroy(meshObject, 1f);
-            if (isExplosion)
+            if (spriteRen != null) spriteRen.enabled = false;
+            if (granadeCollider != null) granadeCollider.enabled = false;
+            Bomb(() =>
             {
-                Bomb();
-                isExplosion = false;
-            }
+                if (meshObject != null) Destroy(meshObject);
+                Destroy(gameObject);
+            });
         }
         else
         {
             ExplosionRadius(explosionRadial);
-            isExplosion = true;
             timer += GameTimer.Instance.GetScaledDeltaTime();
             colorAlpha = Mathf.Sin(Mathf.Pow(4, timer));
         }

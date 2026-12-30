@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System;
 using System.Linq;
 using System.Collections;
@@ -219,8 +219,8 @@ public class BgmManager : MonoBehaviour
 		/// </summary>
 		public void StopImmediately ()
 		{
-				this.fadeInCoroutine = null;
-				this.fadeOutCoroutine = null;
+				this.stopFadeIn ();
+				this.stopFadeOut ();
 				foreach (AudioSource s in this.AudioSources) {
 						s.Stop ();
 				}

@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
 public class Door : MonoBehaviour, IDamageable, IHackObject
@@ -70,7 +70,7 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
     // Update is called once per frame
     void Update()
     {
-        if (NowHitPoint >= 0)
+        if (NowHitPoint > 0 && !isDead)
         {
             float halhAngle = viewerAngle * 0.5f;
 
@@ -190,26 +190,44 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
             HitStopper.Instance.StopTime(hitStop);
         }
     }
+    private bool isDead = false;
+
     public void Die()
     {
+        if (isDead)
+        {
+            return;
+        }
+        isDead = true;
         _ = DieOpenDoor();
     }
     public async UniTask DieOpenDoor()
     {
+        var token = this.GetCancellationTokenOnDestroy();
         foreach (var spriteRender in spriteRendererList)
         {
-            if (spriteRender.sprite == liveSprite)
+            if (spriteRender != null && spriteRender.sprite == liveSprite)
             {
                 Debug.Log("sprite変更！");
                 spriteRender.sprite = deadSprite;
             }
         }
-        while (LeftDoor.transform.localPosition.x > leftClamp.x)
+        try
         {
-            OpenDoor(2);
-            await UniTask.Yield();
+            while (LeftDoor != null && LeftDoor.transform.localPosition.x > leftClamp.x)
+            {
+                OpenDoor(2);
+                await UniTask.Yield(cancellationToken: token);
+            }
+        }
+        catch (System.OperationCanceledException)
+        {
+            return;
         }
 
-        boxCollider.enabled = false;
+        if (boxCollider != null)
+        {
+            boxCollider.enabled = false;
+        }
     }
 }

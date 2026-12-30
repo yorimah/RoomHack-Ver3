@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 public class SpecialForceShotState : IEnemyState
 {
@@ -50,6 +50,7 @@ public class SpecialForceShotState : IEnemyState
         if (nowHP != enemy.NowHitPoint)
         {
             enemy.ChangeState(EnemyStateType.Move);
+            return;
         }
         playerCheck.RotationFoward(enemy.transform, enemy.PlayerPosition);
         // 発射レートを設定しその後、発射秒数を決定する。
@@ -80,7 +81,7 @@ public class SpecialForceShotState : IEnemyState
                     // 拡散率加算
                     enemy.diffusionRate += enemy.recoil;
                     // 拡散率を固定、下限enemy.minDiffusionRate、上限 enemy.maxDiffusionRate
-                    Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
+                    enemy.diffusionRate = Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
                     // 射撃
                     bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, enemy.diffusionRate);
 

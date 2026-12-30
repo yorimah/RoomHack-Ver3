@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System;
 using System.Linq;
 using System.Collections;
@@ -184,7 +184,7 @@ public class SeManager : MonoBehaviour
 		public void StopImmediately (string seName)
 		{
 				foreach (var source in this.AudioSources) {
-						if (source.clip.name == seName) {
+						if (source != null && source.clip != null && source.clip.name == seName) {
 								source.Stop ();
 						}
 				}

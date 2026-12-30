@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SecurityRobotShotState : IEnemyState
@@ -86,7 +86,7 @@ public class SecurityRobotShotState : IEnemyState
                         // 拡散率加算
                         enemy.diffusionRate += enemy.recoil;
                         // 拡散率を固定、下限enemy.minDiffusionRate、上限 enemy.maxDiffusionRate
-                        Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
+                        enemy.diffusionRate = Mathf.Clamp(enemy.diffusionRate, enemy.minDiffusionRate, enemy.maxDiffusionRate);
                         // 射撃
                         bulletGeneratar.GunFire(enemy.bulletSpeed, enemy.hitDamegeLayer, enemy.stoppingPower, enemy.diffusionRate);
 
@@ -103,6 +103,7 @@ public class SecurityRobotShotState : IEnemyState
                     // いなかったら移動へ
                     if (playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(), enemy.PlayerPosition))
                     {
+                        timer = 0;
                         shotSection = ShotSection.aim;
                     }
                     else
@@ -127,11 +128,6 @@ public class SecurityRobotShotState : IEnemyState
 
     public void MoveChange()
     {
-        // 射線が通ったら射撃に遷移
-        if (playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(), enemy.PlayerPosition))
-        {
-            enemy.ChangeState(EnemyStateType.Shot);
-        }
         if (Physics2D.Raycast(enemy.transform.position, enemy.rigidbody.linearVelocity, 1, enemy.GetObstacleMask()))
         {
             MoveTypeChange(InversionEnum());
