@@ -29,11 +29,11 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     // 移動変数
     public Vector2 toMovePosition;
     public bool isMove;         // 移動中か否か
-    float moveSpeed = 0.1f;     // 移動速度
+    float moveSpeed = 1.0f;     // 移動速度
 
     // サイズ変数
     public Vector2 toScale = new Vector2(1, 1);
-    float scaleSpeed = 0.1f;     // サイズ変更速度
+    float scaleSpeed = 1.0f;     // サイズ変更速度
 
     // マウスポインターがのってるか否か
     public bool isPointerOn = false;
