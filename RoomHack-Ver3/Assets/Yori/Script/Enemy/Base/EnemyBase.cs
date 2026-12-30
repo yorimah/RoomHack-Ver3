@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -148,6 +148,11 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
         //setEnemeyList.EnemyListRemove(this);
         isDead = true;
         ChangeState(EnemyStateType.Die);
+    }
+
+    protected virtual void OnDestroy()
+    {
+        setEnemeyList?.EnemyListRemove(this);
     }
 
     public void GunDataInit()

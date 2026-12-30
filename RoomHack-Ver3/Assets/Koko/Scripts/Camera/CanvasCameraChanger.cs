@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class CanvasCameraChanger : MonoBehaviour
 {
@@ -17,14 +17,15 @@ public class CanvasCameraChanger : MonoBehaviour
 
     private void Update()
     {
-        if (GameTimer.Instance.IsHackTime)
+        if (GameTimer.Instance == null || hackCanvas == null)
         {
-            hackCanvas.worldCamera = hackCamera;
-
+            return;
         }
-        else
+
+        Camera targetCamera = GameTimer.Instance.IsHackTime ? hackCamera : actionCamera;
+        if (hackCanvas.worldCamera != targetCamera)
         {
-            hackCanvas.worldCamera = actionCamera;
+            hackCanvas.worldCamera = targetCamera;
         }
     }
 

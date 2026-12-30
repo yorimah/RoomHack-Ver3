@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,7 +29,12 @@ public class MouseCursor : MonoBehaviour
         pos.z = 0;
         this.transform.position = pos;
 
-        time = gunData.ShotIntervalTime - haveGun.ShotTimer;
+        if (gunData == null || haveGun == null)
+        {
+            return;
+        }
+
+        time = Mathf.Max(0f, gunData.ShotIntervalTime - haveGun.ShotTimer);
 
         if (dispText != null)
         {
@@ -37,7 +42,7 @@ public class MouseCursor : MonoBehaviour
             {
                 dispText.text = time.ToString("F2");
             }
-            else
+            else if (dispText.text != "ready")
             {
                 dispText.text = "ready";
             }

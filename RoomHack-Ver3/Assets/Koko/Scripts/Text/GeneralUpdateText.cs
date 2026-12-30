@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class GeneralUpdateText : MonoBehaviour
@@ -8,34 +8,52 @@ public class GeneralUpdateText : MonoBehaviour
     public bool isRunning = false;
 
     string nowText;
+    string lastRawInput;
 
     int timer = 0;
     int textIndex = 0;
+    int lastDisplayedIndex = -1;
     Text dispText;
     
     void Awake()
     {
         dispText = GetComponent<Text>();
-        //if (dispText == null)
-        //{
-        //    Debug.LogError("テキストにアタッチしてください : " + this.gameObject);
-        //}
     }
     
     void Update()
     {
-        // テキストが変更されたらリセット
-        if (nowText != inputText.Replace("\\n", "\n") || !isRunning)
+        if (dispText == null)
         {
-            nowText = inputText.Replace("\\n", "\n"); ;
-            DispTextReset();
+            return;
+        }
+
+        string safeInput = inputText ?? string.Empty;
+
+        // テキストが変更されたらリセット
+        if (safeInput != lastRawInput || !isRunning)
+        {
+            bool textChanged = safeInput != lastRawInput;
+            if (textChanged)
+            {
+                lastRawInput = safeInput;
+                nowText = safeInput.Replace("\\n", "\n");
+                DispTextReset();
+            }
+            else if (!isRunning && textIndex != 0)
+            {
+                DispTextReset();
+            }
         }
 
         // 起動中
         if (isRunning && nowText != null)
         {
-            // テキスト送り
-            if (textIndex < nowText.Length)
+            // ディレイ0以下なら即座に全文出る
+            if (delay <= 0)
+            {
+                textIndex = nowText.Length;
+            }
+            else if (textIndex < nowText.Length)
             {
                 if (timer >= delay)
                 {
@@ -45,21 +63,18 @@ public class GeneralUpdateText : MonoBehaviour
 
                 timer++;
             }
-
-            // ディレイ0なら即座に全文出る
-            if (delay == 0)
-            {
-                textIndex = nowText.Length;
-            }
-
         }
         else
         {
             textIndex = 0;
         }
 
-        // テキスト表示
-        if (nowText != null) dispText.text = nowText.Substring(0, textIndex);
+        // テキスト表示（変化時のみ更新）
+        if (nowText != null && textIndex != lastDisplayedIndex)
+        {
+            dispText.text = nowText.Substring(0, textIndex);
+            lastDisplayedIndex = textIndex;
+        }
     }
 
     private void OnEnable()
@@ -71,7 +86,12 @@ public class GeneralUpdateText : MonoBehaviour
     // テキスト再生
     public void DispTextReset()
     {
-        dispText.text = null;
+        if (dispText != null)
+        {
+            dispText.text = string.Empty;
+        }
         textIndex = 0;
+        timer = 0;
+        lastDisplayedIndex = -1;
     }
 }

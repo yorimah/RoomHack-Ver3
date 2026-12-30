@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
 public class GunDataView : MonoBehaviour
@@ -14,6 +14,15 @@ public class GunDataView : MonoBehaviour
     void Start()
     {
         text = gameObject.GetComponent<Text>();
-        text.text = "GunName " + getGunData.GetGunData(haveGun.GunName);
+        if (text == null || getGunData == null || haveGun == null)
+        {
+            return;
+        }
+
+        var data = getGunData.GetGunData(haveGun.GunName);
+        if (data != null)
+        {
+            text.text = "GunName " + data.GunName;
+        }
     }
 }

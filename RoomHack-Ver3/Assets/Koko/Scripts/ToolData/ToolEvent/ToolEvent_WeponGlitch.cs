@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEvent_Time
 {
@@ -43,7 +43,7 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
 
         // 終了設定
         timer -= GameTimer.Instance.GetScaledDeltaTime();
-        if (timer <= 0 || (hackTargetObject.TryGetComponent<EnemyBase>(out var enemy) && enemy.isDead))
+        if (timer <= 0 || targetData.isDead)
         {
             EventEnd();
         }

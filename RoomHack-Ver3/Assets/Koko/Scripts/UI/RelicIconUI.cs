@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
@@ -51,7 +51,13 @@ public class RelicIconUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     void TextDisp()
     {
-        if (isOnpointerTextDisp && isPointerOn)
+        int relicIndex = (int)thisRelic;
+        bool hasValidData = relicDataBank != null
+            && relicDataBank.relicDataList != null
+            && relicIndex >= 0
+            && relicIndex < relicDataBank.relicDataList.Count;
+
+        if (isOnpointerTextDisp && isPointerOn && hasValidData)
         {
             //textParent.GetComponent<RectTransform>().localPosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
 
@@ -60,8 +66,9 @@ public class RelicIconUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             otherText.isRunning = true;
             textFlame.SetActive(true);
 
-            nameText.inputText = relicDataBank.relicDataList[(int)thisRelic].nameText;
-            explainText.inputText = relicDataBank.relicDataList[(int)thisRelic].explainText;
+            var relicData = relicDataBank.relicDataList[relicIndex];
+            nameText.inputText = relicData.nameText;
+            explainText.inputText = relicData.explainText;
             otherText.inputText = "stac : null";
         }
         else
@@ -75,7 +82,18 @@ public class RelicIconUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
 
     void TransChange()
     {
-        image.sprite = relicDataBank.relicDataList[(int)thisRelic].iconImage;
+        if (image == null)
+        {
+            return;
+        }
+        int relicIndex = (int)thisRelic;
+        if (relicDataBank != null
+            && relicDataBank.relicDataList != null
+            && relicIndex >= 0
+            && relicIndex < relicDataBank.relicDataList.Count)
+        {
+            image.sprite = relicDataBank.relicDataList[relicIndex].iconImage;
+        }
         image.color = new Color(1, 1, 1, transparency);
 
         if (isActive)
@@ -85,7 +103,7 @@ public class RelicIconUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         else
         {
             float alpha = transparency - 0.5f;
-            transparency = 0.5f + (alpha * 0.95f);
+            transparency = 0.5f + (alpha * Mathf.Pow(0.95f, Time.deltaTime * 60f));
         }
     }
 }

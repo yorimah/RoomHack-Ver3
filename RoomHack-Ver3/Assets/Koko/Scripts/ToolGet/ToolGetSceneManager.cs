@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
@@ -44,6 +44,7 @@ public class ToolGetSceneManager : MonoBehaviour
 
 
     PlayerSaveData data;
+    RectTransform deckIconRect;
 
 
     // [HideInInspector] 実行時にはこの文字列だけあれば良いのでインスペクタからは隠す
@@ -59,9 +60,20 @@ public class ToolGetSceneManager : MonoBehaviour
 
     private void Start()
     {
+        if (deckIcon != null)
+        {
+            deckIconRect = deckIcon.GetComponent<RectTransform>();
+        }
+
         // セーブデータをロード
-        data = SaveManager.Instance.Load();
-        toolUIListDispCanvas.inputToolList = IntToDeck(data.deckList);
+        if (SaveManager.Instance != null)
+        {
+            data = SaveManager.Instance.Load();
+        }
+        if (data != null && toolUIListDispCanvas != null)
+        {
+            toolUIListDispCanvas.inputToolList = IntToDeck(data.deckList);
+        }
 
         // ランダムなtoolをリストに入力、重複しない
         List<ToolGetData> dataList = new List<ToolGetData>();
@@ -118,7 +130,10 @@ public class ToolGetSceneManager : MonoBehaviour
     private void Update()
     {
         // toolUIListDataCanvasの設定
-        toolUIListDispCanvas.startPos = deckIcon.GetComponent<RectTransform>().localPosition;
+        if (toolUIListDispCanvas != null && deckIconRect != null)
+        {
+            toolUIListDispCanvas.startPos = deckIconRect.localPosition;
+        }
 
         // 選択中
         if (!isSelected)
@@ -174,7 +189,10 @@ public class ToolGetSceneManager : MonoBehaviour
     IEnumerator ToolSelected(ToolUI _toolUI)
     {
         // 取得SE
-        SeManager.Instance.Play("ToolGet");
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.Play("ToolGet");
+        }
 
         // 取らなかったやつ移動
         for (int i = 0; i < toolUIList.Count; i++)
@@ -186,22 +204,26 @@ public class ToolGetSceneManager : MonoBehaviour
         _toolUI.isOpen = true;
         _toolUI.toMovePosition = Vector2.zero;
 
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSecondsRealtime(1f);
 
         // 取得ツールUI移動
         _toolUI.toMovePosition = new Vector2(-1500, 0);
         explainText.inputText = " ";
 
-        yield return new WaitForSeconds(1f);
+        yield return new WaitForSecondsRealtime(1f);
 
         // データ追加
-        data.deckList.Add((int)_toolUI.thisTool);
-
-        SaveManager.Instance.Save(data);
-
+        if (data != null && SaveManager.Instance != null)
+        {
+            data.deckList.Add((int)_toolUI.thisTool);
+            SaveManager.Instance.Save(data);
+        }
 
         // 次のステージを決定してシーンロード
-        SceneManager.LoadScene(stageSceneLoader.NextFloorSceneLoad());
+        if (stageSceneLoader != null)
+        {
+            SceneManager.LoadScene(stageSceneLoader.NextFloorSceneLoad());
+        }
 
         // 旧ステージロードスクリプト、コメントアウトしときます
         //if (data.nowFloor < data.stageRange)

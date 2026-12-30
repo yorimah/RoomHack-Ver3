@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using System.Collections.Generic;
@@ -95,44 +95,64 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         toolIcon.gameObject.SetActive(isNameCostDisp);
     }
 
+    ToolTag lastDisplayedTool = (ToolTag)(-1);
+    bool lastWasFront = false;
+
     void ReverseProcess()
     {
         if (isOpen)
         {
             reverseNum = 1;
-        //    if (reverseNum < 1)
-        //    {
-        //        float num = (1 - reverseNum) / 10;
-        //        reverseNum += num;
-        //    }
         }
         else
         {
             reverseNum = -1;
-        //    if (reverseNum > -1)
-        //    {
-        //        float num = (-1 - reverseNum) / 10;
-        //        reverseNum += num;
-        //    }
+        }
+
+        if (toolDataBank == null || toolDataBank.toolDataList == null)
+        {
+            return;
         }
 
         if (flameRect.localScale.x >= 0)
         {
-            //Debug.Log("表");
-            flameImage.sprite = toolFlameList[(int)toolDataBank.toolDataList[(int)thisTool].toolType];
-            iconImage.sprite = toolDataBank.toolDataList[(int)thisTool].toolIconSprite;
-
             isNameCostDisp = true;
-
-            nameText.text = toolDataBank.toolDataList[(int)thisTool].toolName;
-            costText.text = toolDataBank.toolDataList[(int)thisTool].toolCost.ToString();
+            if (!lastWasFront || lastDisplayedTool != thisTool)
+            {
+                int toolIdx = (int)thisTool;
+                if (toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count)
+                {
+                    var data = toolDataBank.toolDataList[toolIdx];
+                    int frameIdx = (int)data.toolType;
+                    if (flameImage != null && frameIdx >= 0 && frameIdx < toolFlameList.Count)
+                    {
+                        flameImage.sprite = toolFlameList[frameIdx];
+                    }
+                    if (iconImage != null) iconImage.sprite = data.toolIconSprite;
+                    if (nameText != null) nameText.text = data.toolName;
+                    if (costText != null) costText.text = data.toolCost.ToString();
+                }
+                lastDisplayedTool = thisTool;
+                lastWasFront = true;
+            }
         }
         else
         {
-            //Debug.Log("裏");
-            flameImage.sprite = toolFlameList[(int)toolDataBank.toolDataList[(int)ToolTag.none].toolType];
-
             isNameCostDisp = false;
+            if (lastWasFront || lastDisplayedTool == (ToolTag)(-1))
+            {
+                int noneIdx = (int)ToolTag.none;
+                if (flameImage != null && noneIdx >= 0 && noneIdx < toolDataBank.toolDataList.Count)
+                {
+                    int frameIdx = (int)toolDataBank.toolDataList[noneIdx].toolType;
+                    if (frameIdx >= 0 && frameIdx < toolFlameList.Count)
+                    {
+                        flameImage.sprite = toolFlameList[frameIdx];
+                    }
+                }
+                lastWasFront = false;
+                lastDisplayedTool = ToolTag.none;
+            }
         }
     }
 
@@ -140,39 +160,41 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         if (isTextDisp)
         {
-            //isNameCostDisp = false;
             effectText.gameObject.SetActive(true);
-            effectText.inputText = toolDataBank.toolDataList[(int)thisTool].toolText;
+            int toolIdx = (int)thisTool;
+            if (toolDataBank != null && toolDataBank.toolDataList != null && toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count)
+            {
+                effectText.inputText = toolDataBank.toolDataList[toolIdx].toolText;
+            }
         }
         else
         {
             effectText.gameObject.SetActive(false);
         }
 
-        if (isBlackOut)
+        Color targetColor = isBlackOut ? new Color(1, 1, 1, 0.5f) : new Color(1, 1, 1, 1f);
+        if (flameImage != null && flameImage.color != targetColor)
         {
-            GetComponent<Image>().color = new Color(1, 1, 1, 0.5f);
-            toolIcon.GetComponent<Image>().color = new Color(1, 1, 1, 0.5f);
-            blackScreen.SetActive(true);
+            flameImage.color = targetColor;
         }
-        else
+        if (iconImage != null && iconImage.color != targetColor)
         {
-            GetComponent<Image>().color = new Color(1, 1, 1, 1f);
-            toolIcon.GetComponent<Image>().color = new Color(1, 1, 1, 1f);
-            blackScreen.SetActive(false);
+            iconImage.color = targetColor;
         }
-
-
+        if (blackScreen != null && blackScreen.activeSelf != isBlackOut)
+        {
+            blackScreen.SetActive(isBlackOut);
+        }
     }
 
     void MoveProcess()
     {
-        Vector2 moveVec = (toMovePosition - (Vector2)flameRect.localPosition) / 10;
-
-        flameRect.localPosition += (Vector3)moveVec * moveSpeed;
+        Vector2 delta = toMovePosition - (Vector2)flameRect.localPosition;
+        float t = 1f - Mathf.Pow(Mathf.Clamp01(1f - (moveSpeed / 10f)), Time.deltaTime * 60f);
+        flameRect.localPosition += (Vector3)(delta * t);
 
         // 移動してるか否か
-        if (Mathf.Abs(moveVec.x) > 0.1f || Mathf.Abs(moveVec.y) > 0.1f)
+        if (Mathf.Abs(delta.x / 10f) > 0.1f || Mathf.Abs(delta.y / 10f) > 0.1f)
         {
             isMove = true;
         }
@@ -184,10 +206,9 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     void ScaleProcess()
     {
-        Vector2 scaleVec = (new Vector2(toScale.x * reverseNum, toScale.y) - (Vector2)flameRect.localScale) / 10;
-
-        flameRect.localScale += (Vector3)scaleVec * scaleSpeed;
-        //iconRect.localScale += (Vector3)scaleVec;
+        Vector2 delta = new Vector2(toScale.x * reverseNum, toScale.y) - (Vector2)flameRect.localScale;
+        float t = 1f - Mathf.Pow(Mathf.Clamp01(1f - (scaleSpeed / 10f)), Time.deltaTime * 60f);
+        flameRect.localScale += (Vector3)(delta * t);
     }
 
 }

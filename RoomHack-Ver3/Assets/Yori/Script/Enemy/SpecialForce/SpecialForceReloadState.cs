@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 
 public class SpecialForceReloadState : IEnemyState
@@ -36,7 +36,8 @@ public class SpecialForceReloadState : IEnemyState
             enemy.ChangeState(EnemyStateType.Move);
         }
         timer += GameTimer.Instance.GetScaledDeltaTime();
-        if (timer >= 3)
+        float reloadTime = enemy.gunData != null ? enemy.gunData.ReloadTime : 3f;
+        if (timer >= reloadTime)
         {
             enemy.NOWBULLET = enemy.MAXBULLET;
             enemy.ChangeState(EnemyStateType.Move);

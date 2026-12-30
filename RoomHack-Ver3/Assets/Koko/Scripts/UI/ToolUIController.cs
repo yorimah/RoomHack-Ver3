@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 public class ToolUIController : MonoBehaviour
@@ -201,6 +201,10 @@ public class ToolUIController : MonoBehaviour
 
     public void HandTrash(int _index)
     {
+        if (_index < 0 || _index >= handToolUIList.Count)
+        {
+            return;
+        }
         trashToolUIList.Add(handToolUIList[_index]);
         handToolUIList.RemoveAt(_index);
 
@@ -208,6 +212,10 @@ public class ToolUIController : MonoBehaviour
 
     public void TrashToHand(int _index)
     {
+        if (_index < 0 || _index >= trashToolUIList.Count)
+        {
+            return;
+        }
         handToolUIList.Add(trashToolUIList[_index]);
         trashToolUIList.RemoveAt(_index);
     }
@@ -244,12 +252,11 @@ public class ToolUIController : MonoBehaviour
             hand.isTextDisp = false;
             hand.isBlackOut = true;
 
-            //Debug.Log(handCostList[i]);
+            bool hasCost = i < handCostList.Count && handCostList[i];
+            bool canPlay = i < handPlayList.Count && handPlayList[i];
 
             // ツールコストが足りるかチェック
-            //if (deckSystem.ReturnToolCost(hand.thisTool) > Player.Instance.nowRam)
-            //Debug.Log(handCostList[i] + " / " + i);
-            if (!handCostList[i])
+            if (!hasCost)
             {
                 //firstHandPos.y = -100;
                 firstHandPos.x += 100;
@@ -257,7 +264,7 @@ public class ToolUIController : MonoBehaviour
             }
             else
             {
-                if (handPlayList[i])
+                if (canPlay)
                 {
                     hand.isBlackOut = false;
                 }

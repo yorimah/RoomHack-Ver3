@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -152,9 +152,8 @@ public class EffectManager : MonoBehaviour
     // 対象追従
     IEnumerator EffectPositionTrace(GameObject _effect, GameObject _target, Vector2 _posOffset)
     {
-        while (_effect.activeSelf)
+        while (_effect != null && _effect.activeSelf)
         {
-            //Debug.Log("追跡中！ / " + _effect + "  / " + _target);
             if (_target != null)
             {
                 _effect.transform.position = _target.transform.position + (Vector3)_posOffset;
@@ -165,9 +164,8 @@ public class EffectManager : MonoBehaviour
     }
     IEnumerator EffectRotationTrace(GameObject _effect, GameObject _target, float _rotOffset)
     {
-        while (_effect.activeSelf)
+        while (_effect != null && _effect.activeSelf)
         {
-            //Debug.Log("追跡中！ / " + _effect + "  / " + _target);
             if (_target != null)
             {
                 _effect.transform.rotation = Quaternion.Euler(
@@ -175,7 +173,6 @@ public class EffectManager : MonoBehaviour
                 0,
                 _target.transform.eulerAngles.z + _rotOffset
                 );
-                //Debug.Log(rot);
             }
 
             yield return null;
@@ -185,24 +182,21 @@ public class EffectManager : MonoBehaviour
     // 追従オブジェクト停止時にエフェクト停止
     IEnumerator EffectTraceStoper(GameObject _effect, GameObject _target)
     {
-        while(_effect.activeSelf)
+        if (_effect == null)
         {
-
-            if (_target == null)
+            yield break;
+        }
+        ParticleSystem ps = _effect.GetComponent<ParticleSystem>();
+        while (_effect != null && _effect.activeSelf)
+        {
+            if (_target == null || !_target.activeSelf)
             {
-                //Debug.Log("しんだお");
-                _effect.GetComponent<ParticleSystem>().Stop();
+                if (ps != null)
+                {
+                    ps.Stop();
+                }
+                yield break;
             }
-            else if (!_target.activeSelf)
-            {
-                //Debug.Log("あくてぃぶふぁるす");
-                _effect.GetComponent<ParticleSystem>().Stop();
-            }
-            else
-            {
-                //Debug.Log(_target.name + "はうごいつるお");
-            }
-
 
             yield return null;
         }
@@ -261,14 +255,21 @@ public class EffectManager : MonoBehaviour
 
     IEnumerator NumEffectLifeTime(GameObject _numEffect, float _lifeTime)
     {
+        if (_numEffect == null)
+        {
+            yield break;
+        }
         float timer = 0;
         TextMesh textMesh = _numEffect.GetComponent<TextMesh>();
-        while (timer <= _lifeTime)
+        if (textMesh != null && _lifeTime > 0f)
         {
-            float alpha = 1 - (timer / _lifeTime);
-            textMesh.color = new Color(textMesh.color.r, textMesh.color.g, textMesh.color.b, alpha);
-            yield return null;
-            timer += Time.deltaTime;
+            while (timer <= _lifeTime)
+            {
+                float alpha = 1 - (timer / _lifeTime);
+                textMesh.color = new Color(textMesh.color.r, textMesh.color.g, textMesh.color.b, alpha);
+                yield return null;
+                timer += Time.deltaTime;
+            }
         }
         _numEffect.SetActive(false);
     }

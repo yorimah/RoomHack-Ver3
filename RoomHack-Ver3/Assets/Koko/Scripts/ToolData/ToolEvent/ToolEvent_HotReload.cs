@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_HotReload : ToolEventBase, IToolEvent_ToolManager
 {
@@ -22,13 +22,14 @@ public class ToolEvent_HotReload : ToolEventBase, IToolEvent_ToolManager
 
     protected override void Execute()
     {
-        if (toolManager.GetHandData().Count > 0)
+        var handData = toolManager.GetHandData();
+        if (handData.Count > 0)
         {
-            int lowestCost = 100;
+            int lowestCost = int.MaxValue;
             int index = 0;
-            for (int i = 0; i < toolManager.GetHandData().Count; i++)
+            for (int i = 0; i < handData.Count; i++)
             {
-                int nowCost = toolManager.toolDataBank.toolDataList[(int)toolManager.GetHandData()[i]].toolCost;
+                int nowCost = toolManager.toolDataBank.toolDataList[(int)handData[i]].toolCost;
                 if (nowCost < lowestCost)
                 {
                     lowestCost = nowCost;

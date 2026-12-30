@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -35,9 +35,10 @@ public class LineController : MonoBehaviour
         lineDistance = Vector2.Distance(startPosition, endPosition);
         lineDirection = endPosition - startPosition;
 
-        transform.localScale = new Vector3(lineDistance - lineSpace, 0.1f, 1);
-        transform.localPosition = startPosition + lineDirection / 2;
-        transform.localEulerAngles = new Vector3(0, 0, Mathf.Atan2(lineDirection.y, lineDirection.x)*Mathf.Rad2Deg);
+        transform.localScale = new Vector3(Mathf.Max(0f, lineDistance - lineSpace), 0.1f, 1);
+        Vector2 mid = startPosition + lineDirection / 2f;
+        transform.position = new Vector3(mid.x, mid.y, transform.position.z);
+        transform.eulerAngles = new Vector3(0, 0, Mathf.Atan2(lineDirection.y, lineDirection.x) * Mathf.Rad2Deg);
     }
 
 }

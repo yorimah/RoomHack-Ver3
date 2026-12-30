@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -239,15 +239,14 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
 
     public void BulletUse()
     {
-        int usedBullet = --BulletNow;
-        if (usedBullet >= 0)
+        if (BulletNow > 0)
         {
-            BulletNow = usedBullet;
+            BulletNow--;
         }
         else
         {
             BulletNow = 0;
-            Debug.Log("残弾が下限突破してます！ UseBullet :" + usedBullet + "NowBullet :" + BulletNow);
+            Debug.Log("残弾が下限突破してます！ NowBullet :" + BulletNow);
         }
     }
 
@@ -318,9 +317,14 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
     public void DamageHitPoint(float dmg)
     {
         Debug.Log(dmg);
-        NowHitPoint -= dmg;
-        if (NowHitPoint <= 0)
+        if (dmg <= 0f || NowHitPoint <= 0f)
         {
+            return;
+        }
+        NowHitPoint -= dmg;
+        if (NowHitPoint <= 0f)
+        {
+            NowHitPoint = 0f;
             DieSet();
         }
     }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class PlayerShot
 {
@@ -107,7 +107,7 @@ public class PlayerShot
         diffusionRate = Mathf.Clamp(diffusionRate, gunData.MinDiffusionRate, gunData.MaxDiffusionRate);
         diffusionRate -= diffusionRate * GameTimer.Instance.GetScaledDeltaTime();
 
-        if (playerInput.GetOnReload() && shotSection != ShotSection.Reload)
+        if (playerInput.GetOnReload() && shotSection != ShotSection.Reload && haveGun.BulletNow < haveGun.BulletMax)
         {
             shotSection = ShotSection.Reload;
         }

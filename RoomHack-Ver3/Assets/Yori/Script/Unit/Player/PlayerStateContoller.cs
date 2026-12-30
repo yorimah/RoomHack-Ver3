@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -18,6 +18,7 @@ public class PlayerStateContoller
     IPlayerState currentState;
     IPlayerState globalState;
     public PlayerStateType stateType { get; private set; }
+    public PlayerStateType previousStateType { get; private set; } = PlayerStateType.Hack;
 
     private Dictionary<PlayerStateType, IPlayerState> states;
 
@@ -67,6 +68,10 @@ public class PlayerStateContoller
     public void ChangeState(PlayerStateType type)
     {
         //Debug.Log("ステートを" + type.ToString() + "に変更！");
+        if (stateType != PlayerStateType.Pause && stateType != PlayerStateType.Die)
+        {
+            previousStateType = stateType;
+        }
         currentState?.Exit();
         currentState = states[type];
         currentState?.Enter();

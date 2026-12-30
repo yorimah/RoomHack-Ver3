@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class SoundTest : MonoBehaviour
@@ -13,7 +13,10 @@ public class SoundTest : MonoBehaviour
 
     void Update()
     {
-        BgmManager.Instance.CurrentAudioSource.volume = volume;
+        if (BgmManager.Instance != null && BgmManager.Instance.CurrentAudioSource != null)
+        {
+            BgmManager.Instance.CurrentAudioSource.volume = volume;
+        }
 
         if (Input.GetKeyDown(KeyCode.Space))
         {

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 public class RelicBuyButton : WindowSystem
 {
@@ -36,18 +36,18 @@ public class RelicBuyButton : WindowSystem
         relicData = _relicData;
         setMoneyNum = _setMoneyNum;
         setRelicList = _setRelicList;
-        relicNameTextBox = relicNameTextBox.GetComponent<Text>();
-        relicPriceTextBox = relicPriceTextBox.GetComponent<Text>();
-        relicExplainTextBox = relicExplainTextBox.GetComponent<Text>();
-        iconImage = iconImage.GetComponent<Image>();
-        relicNameTextBox.text = relicData.nameText;
-        relicExplainTextBox.text = relicData.explainText;
-        relicPriceTextBox.text = relicData.relicPrice.ToString();
-        iconImage.sprite = relicData.iconImage;
+        if (relicData == null)
+        {
+            return;
+        }
+        if (relicNameTextBox != null) relicNameTextBox.text = relicData.nameText;
+        if (relicExplainTextBox != null) relicExplainTextBox.text = relicData.explainText;
+        if (relicPriceTextBox != null) relicPriceTextBox.text = relicData.relicPrice.ToString();
+        if (iconImage != null) iconImage.sprite = relicData.iconImage;
     }
     public void PushBuy()
     {
-        if (setMoneyNum != null)
+        if (setMoneyNum != null && setRelicList != null && relicData != null)
         {
             if (setMoneyNum.CanUseMoney(relicData.relicPrice))
             {
@@ -58,21 +58,32 @@ public class RelicBuyButton : WindowSystem
     }
     public void InsRelicExplainWindow()
     {
+        if (relicData == null || relicExplainObj == null)
+        {
+            return;
+        }
         if (relicWindowObj == null)
         {
             relicWindowObj = Instantiate(relicExplainObj, initButtonPos, Quaternion.identity);
-            relicWindowObj.transform.parent = transform.root;
+            relicWindowObj.transform.SetParent(transform.root, false);
             relicWindowObj.transform.localPosition = Vector3.zero;
             relicWindowObj.transform.localScale = Vector3.one;
             relicWindowObj.name = relicData.nameText + " : RelicExplainWindow";
             RelicExplainWindow relicExplainWindow = relicWindowObj.GetComponent<RelicExplainWindow>();
-            relicExplainWindow.SetRelicButton(relicData, setMoneyNum, setRelicList, addWindowList);
-            InitWindow(relicWindowObj.GetComponent<RectTransform>());
-            _ = relicExplainWindow.Open();
+            if (relicExplainWindow != null)
+            {
+                relicExplainWindow.SetRelicButton(relicData, setMoneyNum, setRelicList, addWindowList);
+                InitWindow(relicWindowObj.GetComponent<RectTransform>());
+                _ = relicExplainWindow.Open();
+            }
         }
         else
         {
-            _ = relicWindowObj.GetComponent<RelicExplainWindow>().Open();
+            var relicExplainWindow = relicWindowObj.GetComponent<RelicExplainWindow>();
+            if (relicExplainWindow != null)
+            {
+                _ = relicExplainWindow.Open();
+            }
         }
     }
 }

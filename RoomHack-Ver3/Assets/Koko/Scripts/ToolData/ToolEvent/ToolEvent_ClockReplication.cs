@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public class ToolEvent_ClockReplication : ToolEventBase, IToolEvent_Target
@@ -25,17 +25,22 @@ public class ToolEvent_ClockReplication : ToolEventBase, IToolEvent_Target
         //EventAdd();
     }
 
+    private const float MaxTimerDuration = 60f;
+
     protected override void Execute()
     {
-        // 対象についてるHackEventを取得
-        nowEvent = hackTargetObject.GetComponent<IHackObject>().nowHackEvent;
-
-        // HackEvent内のIToolEvent_Timeを検知し、そのtimerを2倍にする
-        for (int i = 0; i < nowEvent.Count; i++)
+        if (hackTargetObject != null && hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
         {
-            if (nowEvent[i].TryGetComponent<IToolEvent_Time>(out var timeEvent))
+            // 対象についてるHackEventを取得
+            nowEvent = hackObj.nowHackEvent;
+
+            // HackEvent内のIToolEvent_Timeを検知し、そのtimerを2倍にする（上限あり）
+            for (int i = 0; i < nowEvent.Count; i++)
             {
-                timeEvent.timer *= 2;
+                if (nowEvent[i] != null && nowEvent[i].TryGetComponent<IToolEvent_Time>(out var timeEvent))
+                {
+                    timeEvent.timer = Mathf.Min(timeEvent.timer * 2f, MaxTimerDuration);
+                }
             }
         }
 

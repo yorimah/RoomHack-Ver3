@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
@@ -65,6 +65,14 @@ public class ToolManager : MonoBehaviour
 
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     private void Update()
     {
 
@@ -72,6 +80,14 @@ public class ToolManager : MonoBehaviour
         //if (GameTimer.Instance.playTime == 1)
         {
             ramUIDisp.willUseRam = 0;
+            targetObject = null;
+
+            GameObject currentTarget = cameraPositionController != null ? cameraPositionController.targetObject : null;
+            IHackObject hackObj = null;
+            if (currentTarget != null)
+            {
+                currentTarget.TryGetComponent<IHackObject>(out hackObj);
+            }
 
             // 手札チェック
             for (int i = 0; i < deckSystem.toolHand.Count; i++)
@@ -87,16 +103,12 @@ public class ToolManager : MonoBehaviour
 
                 // 対象取れてるかチェック
                 handPlayList[i] = false;
-                if (cameraPositionController.targetObject != null)
+                if (hackObj != null && hackObj.cantHackToolType != null)
                 {
-                    if (cameraPositionController.targetObject.TryGetComponent<IHackObject>(out var hackObj))
+                    if (!hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[(int)hand].toolType))
                     {
-
-                        if (!hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[(int)hand].toolType))
-                        {
-                            targetObject = cameraPositionController.targetObject;
-                            handPlayList[i] = true;
-                        }
+                        targetObject = currentTarget;
+                        handPlayList[i] = true;
                     }
                 }
 
@@ -113,16 +125,13 @@ public class ToolManager : MonoBehaviour
                     // 消費RAM表示
                     ramUIDisp.willUseRam = deckSystem.ReturnToolCost(hand);
 
-                    //Debug.Log(ramUIDisp.willUseRam);
-
                     // 右クリック入力 ゲーム停止中は使用不可
-                    if (Input.GetKeyDown(KeyCode.Mouse1) && GameTimer.Instance.playTime == 1)
+                    if (Input.GetKeyDown(KeyCode.Mouse1) && GameTimer.Instance != null && GameTimer.Instance.playTime > 0)
                     {
                         // プレイ可能ならGO
                         if (handCostList[i] && handPlayList[i])
                         {
                             deckSystem.ToolCostUse(hand);
-                            //Debug.Log(i);
                             HandPlay(i, targetObject);
                             toolPlayAction();
                         }

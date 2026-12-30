@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Zenject;
 public class WindowMove : MonoBehaviour, ICanDrag
 {
@@ -34,9 +34,12 @@ public class WindowMove : MonoBehaviour, ICanDrag
     {
         button.SetActive(setActive);
     }
+    private Canvas parentCanvas;
+
     private void Start()
     {
         rectTransform = GetComponent<RectTransform>();
+        parentCanvas = GetComponentInParent<Canvas>();
         //boxCollider = GetComponent<BoxCollider2D>();
         Hierarchy = transform.GetSiblingIndex();
     }
@@ -45,7 +48,10 @@ public class WindowMove : MonoBehaviour, ICanDrag
         //Hierarchy = hierarchy;
         transform.SetSiblingIndex(Hierarchy);
         //dragStartPos = GetComponent<RectTransform>().position;
-        startPos = target.anchoredPosition;
+        if (target != null)
+        {
+            startPos = target.anchoredPosition;
+        }
     }
 
     public void HierarchySet()
@@ -78,24 +84,28 @@ public class WindowMove : MonoBehaviour, ICanDrag
     }
     public void DragMove(Vector3 mouseStartPos)
     {
-        //Vector3 mouseVec = Input.mousePosition - mouseStartPos;
-        //Vector3 nextPos = dragStartPos + mouseVec / 100;
-
-        //Vector3 aspect = new Vector3(
-        //    Screen.width - rectTransform.sizeDelta.x,
-        //    Screen.height - rectTransform.sizeDelta.y) / 200;
-
-        //rectTransform.position = new Vector3(
-        //    Mathf.Clamp(nextPos.x, -aspect.x, aspect.x),
-        //    Mathf.Clamp(nextPos.y, -aspect.y, aspect.y),
-        //    rectTransform.position.z);
-
-        Vector2 delta = Input.mousePosition - mouseStartPos;
+        if (target == null)
+        {
+            return;
+        }
+        float scaleFactor = (parentCanvas != null && parentCanvas.scaleFactor > 0f) ? parentCanvas.scaleFactor : 1f;
+        Vector2 delta = (Input.mousePosition - mouseStartPos) / scaleFactor;
         target.anchoredPosition = startPos + delta;
     }
     public void Exit()
     {
-        setWindoList.RemoveWindowList(this);
+        if (setWindoList != null)
+        {
+            setWindoList.RemoveWindowList(this);
+        }
         Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        if (setWindoList != null)
+        {
+            setWindoList.RemoveWindowList(this);
+        }
     }
 }

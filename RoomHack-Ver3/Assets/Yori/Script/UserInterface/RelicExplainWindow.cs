@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -28,34 +28,44 @@ public class RelicExplainWindow : WindowSystem
     GeneralUpdateText relicPriceUpdate;
 
     List<GeneralUpdateText> generalUpdateTexts = new();
+    private bool textStarted = false;
+
     public void SetRelicButton(RelicData _relicData, ISetMoneyNum _setMoneyNum, ISetRelicList _setRelicList, ISetWindowList _setWindowList)
     {
         relicData = _relicData;
         setMoneyNum = _setMoneyNum;
         setRelicList = _setRelicList;
-        iconImage.sprite = relicData.iconImage;
+        if (iconImage != null && relicData != null)
+        {
+            iconImage.sprite = relicData.iconImage;
+        }
         setWindowList = _setWindowList;
-        setWindowList.AddWindowList(windowMove);
+        if (setWindowList != null && windowMove != null)
+        {
+            setWindowList.AddWindowList(windowMove);
+        }
     }
 
     void Start()
     {
-        generalUpdateTexts.Add(relicNameUpdate);
-        generalUpdateTexts.Add(relicExpUpdate);
-        generalUpdateTexts.Add(relicPriceUpdate);
+        if (relicNameUpdate != null) generalUpdateTexts.Add(relicNameUpdate);
+        if (relicExpUpdate != null) generalUpdateTexts.Add(relicExpUpdate);
+        if (relicPriceUpdate != null) generalUpdateTexts.Add(relicPriceUpdate);
         foreach (var generalUpdateText in generalUpdateTexts)
         {
             generalUpdateText.delay = 3;
         }
         TextUpdateInit();
-        RunningText();
-        iconImage = iconImage.GetComponent<Image>();
         windowRect = this.GetComponent<RectTransform>();
+        if (!textStarted)
+        {
+            RunningText();
+        }
     }
 
     public void PushBuy()
     {
-        if (setMoneyNum != null)
+        if (setMoneyNum != null && setRelicList != null && relicData != null)
         {
             if (setMoneyNum.CanUseMoney(relicData.relicPrice))
             {
@@ -68,7 +78,10 @@ public class RelicExplainWindow : WindowSystem
     protected override void OnClosed()
     {
         base.OnClosed();
-        setWindowList.RemoveWindowList(windowMove);
+        if (setWindowList != null && windowMove != null)
+        {
+            setWindowList.RemoveWindowList(windowMove);
+        }
         Destroy(gameObject);
     }
 
@@ -88,9 +101,14 @@ public class RelicExplainWindow : WindowSystem
 
     public void RunningText()
     {
-        relicNameUpdate.inputText = relicData.nameText;
-        relicExpUpdate.inputText = relicData.explainText;
-        relicPriceUpdate.inputText = "$ : " + relicData.relicPrice.ToString();
+        if (relicData == null)
+        {
+            return;
+        }
+        textStarted = true;
+        if (relicNameUpdate != null) relicNameUpdate.inputText = relicData.nameText;
+        if (relicExpUpdate != null) relicExpUpdate.inputText = relicData.explainText;
+        if (relicPriceUpdate != null) relicPriceUpdate.inputText = "$ : " + relicData.relicPrice.ToString();
         foreach (var generalUpdateText in generalUpdateTexts)
         {
             generalUpdateText.isRunning = true;

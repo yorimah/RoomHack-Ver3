@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
@@ -15,6 +15,7 @@ public class ToolUIListDisp : MonoBehaviour
     public List<ToolTag> inputToolList = new List<ToolTag>();
 
     List<ToolUI> toolUIList = new List<ToolUI>();
+    List<RectTransform> toolUIRectList = new List<RectTransform>();
 
     public Vector2 startPos = Vector2.zero;
     public Vector2 basePos = Vector2.zero;
@@ -27,13 +28,19 @@ public class ToolUIListDisp : MonoBehaviour
 
         if (isDisp)
         {
-            blind.SetActive(true);
+            if (blind != null && !blind.activeSelf)
+            {
+                blind.SetActive(true);
+            }
+
+            int cols = Mathf.Max(1, horizonNum);
 
             // プレハブ生成必要枚数以下なら
             while (inputToolList.Count > toolUIList.Count)
             {
-                toolUIList.Add(ToolUIGenerate(startPos));
-                Debug.Log(toolUIList.Count);
+                ToolUI ui = ToolUIGenerate(startPos);
+                toolUIList.Add(ui);
+                toolUIRectList.Add(ui.GetComponent<RectTransform>());
             }
 
             // ツールの表示設定
@@ -43,7 +50,10 @@ public class ToolUIListDisp : MonoBehaviour
                 if (i < inputToolList.Count)
                 {
                     // ツール表示変更
-                    toolUIList[i].gameObject.SetActive(true);
+                    if (!toolUIList[i].gameObject.activeSelf)
+                    {
+                        toolUIList[i].gameObject.SetActive(true);
+                    }
                     toolUIList[i].thisTool = inputToolList[i];
                     toolUIList[i].isOpen = true;
 
@@ -51,11 +61,11 @@ public class ToolUIListDisp : MonoBehaviour
                     Vector2 pos = basePos;
                     pos.x =
                         basePos.x
-                        - ((float)horizonNum - 1) / 2 * spaceOffset.x
-                        + i % horizonNum * spaceOffset.x;
+                        - ((float)cols - 1) / 2 * spaceOffset.x
+                        + i % cols * spaceOffset.x;
                     pos.y = basePos.y
-                        + Mathf.Floor((inputToolList.Count - 1) / horizonNum) / 2 * spaceOffset.y
-                        - Mathf.Floor(i / horizonNum) * spaceOffset.y;
+                        + Mathf.Floor((inputToolList.Count - 1) / (float)cols) / 2 * spaceOffset.y
+                        - Mathf.Floor(i / (float)cols) * spaceOffset.y;
                     // 位置決定
                     toolUIList[i].toMovePosition = pos;
 
@@ -78,7 +88,10 @@ public class ToolUIListDisp : MonoBehaviour
                 else
                 {
                     // 非表示
-                    toolUIList[i].gameObject.SetActive(false);
+                    if (toolUIList[i].gameObject.activeSelf)
+                    {
+                        toolUIList[i].gameObject.SetActive(false);
+                    }
                     toolUIList[i].toMovePosition = startPos;
                 }
 
@@ -86,7 +99,10 @@ public class ToolUIListDisp : MonoBehaviour
         }
         else
         {
-            blind.SetActive(false);
+            if (blind != null && blind.activeSelf)
+            {
+                blind.SetActive(false);
+            }
 
             for (int i = 0; i < toolUIList.Count; i++)
             {
@@ -98,7 +114,9 @@ public class ToolUIListDisp : MonoBehaviour
                 toolUIList[i].toScale = new Vector2(1.0f, 1.0f);
 
                 // 目標地点に到達
-                if (Vector2.Distance(toolUIList[i].GetComponent<RectTransform>().localPosition, startPos) < 10 /*&& !toolUIList[i].isMove*/)
+                if (toolUIList[i].gameObject.activeSelf
+                    && toolUIRectList[i] != null
+                    && Vector2.Distance(toolUIRectList[i].localPosition, startPos) < 10 /*&& !toolUIList[i].isMove*/)
                 {
                     // 表示を消す
                     toolUIList[i].gameObject.SetActive(false);

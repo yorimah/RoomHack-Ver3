@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections.Generic;
 
 public class ToolUIController_MouseWheel : ToolUIController
@@ -8,11 +8,35 @@ public class ToolUIController_MouseWheel : ToolUIController
     [SerializeField, Header("かりであたっち、きもすぎわろた")]
     ToolDataBank toolDataBank;
 
+    private float scrollAccumulator = 0f;
+
     protected override void SelectIndexCheck()
     {
         isHandOn = true;
 
-        selectIndex -= (int)Input.mouseScrollDelta.y;
+        if (handToolUIList.Count == 0)
+        {
+            selectIndex = 0;
+            scrollAccumulator = 0f;
+            return;
+        }
+
+        float delta = Input.mouseScrollDelta.y;
+        if (!Mathf.Approximately(delta, 0f))
+        {
+            scrollAccumulator += delta;
+            if (Mathf.Abs(scrollAccumulator) >= 0.5f)
+            {
+                int step = scrollAccumulator > 0f ? Mathf.CeilToInt(scrollAccumulator - 0.5f) : Mathf.FloorToInt(scrollAccumulator + 0.5f);
+                if (step == 0)
+                {
+                    step = scrollAccumulator > 0f ? 1 : -1;
+                }
+                selectIndex -= step;
+                scrollAccumulator = 0f;
+            }
+        }
+
         if (selectIndex < 0) selectIndex = 0;
         if (selectIndex >= handToolUIList.Count) selectIndex = handToolUIList.Count - 1;
 
@@ -35,8 +59,11 @@ public class ToolUIController_MouseWheel : ToolUIController
             hand.isTextDisp = false;
             hand.isBlackOut = true;
 
+            bool hasCost = i < handCostList.Count && handCostList[i];
+            bool canPlay = i < handPlayList.Count && handPlayList[i];
+
             // ツールコストが足りるかチェック
-            if (!handCostList[i])
+            if (!hasCost)
             {
                 //firstHandPos.y = -100;
                 //firstHandPos.x += 100;
@@ -44,7 +71,7 @@ public class ToolUIController_MouseWheel : ToolUIController
             }
             else
             {
-                if (handPlayList[i])
+                if (canPlay)
                 {
                     hand.isBlackOut = false;
                 }
@@ -56,9 +83,10 @@ public class ToolUIController_MouseWheel : ToolUIController
                     hand.toScale = handUIScale * 1.2f;
                     //hand.isTextDisp = true;
 
-                    if (toolTextDemo != null)
+                    int toolIndex = (int)hand.thisTool;
+                    if (toolTextDemo != null && toolDataBank != null && toolIndex >= 0 && toolIndex < toolDataBank.toolDataList.Count)
                     {
-                        toolTextDemo.inputText = toolDataBank.toolDataList[(int)hand.thisTool].toolText;
+                        toolTextDemo.inputText = toolDataBank.toolDataList[toolIndex].toolText;
                     }
                 }
             }

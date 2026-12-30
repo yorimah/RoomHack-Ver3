@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Zenject;
 public class RelicEventer : MonoBehaviour
@@ -27,6 +27,11 @@ public class RelicEventer : MonoBehaviour
 
     public void Start()
     {
+        if (relicList == null)
+        {
+            return;
+        }
+        relicList.relicEvents.Clear();
         foreach (var intRelicEvent in relicList.intRelicEvents)
         {
             relicList.relicEvents.Add(RelicIns((RelicName)intRelicEvent));
@@ -125,13 +130,18 @@ public class DestroyerEventBase : IRelicEvent
     {
         Debug.Log(relicName + " : が起動したよ");
     }
+    private bool isCooldownRunning = false;
+
     public bool RelicEventTrigger()
     {
         if (getScore.GetDestroyScore() > nowScore)
         {
             nowScore = getScore.GetDestroyScore();
             IsEventTrigger = true;
-            _ = EventTriggerDown();
+            if (!isCooldownRunning)
+            {
+                _ = EventTriggerDown();
+            }
             return true;
         }
         return false;
@@ -139,15 +149,27 @@ public class DestroyerEventBase : IRelicEvent
 
     public async UniTask EventTriggerDown()
     {
-        float timer = 0;
-        while (IsEventTrigger)
+        isCooldownRunning = true;
+        try
         {
-            timer += GameTimer.Instance.GetUnScaledDeltaTime();
-            if (timer >= 0.5f)
+            float timer = 0;
+            while (IsEventTrigger)
             {
-                IsEventTrigger = false;
+                if (GameTimer.Instance == null)
+                {
+                    break;
+                }
+                timer += GameTimer.Instance.GetUnScaledDeltaTime();
+                if (timer >= 0.5f)
+                {
+                    IsEventTrigger = false;
+                }
+                await UniTask.Yield();
             }
-            await UniTask.Yield();
+        }
+        finally
+        {
+            isCooldownRunning = false;
         }
     }
 }

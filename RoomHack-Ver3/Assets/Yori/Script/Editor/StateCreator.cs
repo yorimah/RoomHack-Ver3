@@ -1,4 +1,4 @@
-﻿// Assets/Editor/StateCreator.cs
+// Assets/Editor/StateCreator.cs
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -32,12 +32,13 @@ public class StateCreator : EditorWindow
 
     private void CreateStateScript(string name)
     {
-        name += "State";
         if (string.IsNullOrWhiteSpace(name))
         {
             Debug.LogError("クラス名が空です。");
             return;
         }
+
+        name = name.Trim() + "State";
 
         string path = AssetDatabase.GetAssetPath(Selection.activeObject);
         if (string.IsNullOrEmpty(path) || !Directory.Exists(path))

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,8 +16,8 @@ public class CameraContoroller : MonoBehaviour
         zCameraPosition = this.transform.position.z;
     }
 
-    // Update is called once per frame
-    void Update()
+    // LateUpdate is called once per frame after all Update calls
+    void LateUpdate()
     {
         if (playerTransform!=null)
         {

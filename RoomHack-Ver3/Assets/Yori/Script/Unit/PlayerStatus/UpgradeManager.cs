@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class UpgradeManager : MonoBehaviour
@@ -65,7 +65,9 @@ public class UpgradeManager : MonoBehaviour
             if (kv.Length == 2)
             {
                 string stageId = kv[0];
-                if (int.TryParse(kv[1], out int upgradeVal))
+                if (!string.IsNullOrEmpty(stageId)
+                    && int.TryParse(kv[1], out int upgradeVal)
+                    && System.Enum.IsDefined(typeof(UpgradeType), upgradeVal))
                 {
                     stageUpgrades[stageId] = (UpgradeType)upgradeVal;
                 }

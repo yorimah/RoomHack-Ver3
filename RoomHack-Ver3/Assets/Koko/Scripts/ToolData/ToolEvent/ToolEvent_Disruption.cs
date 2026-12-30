@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_Disruption : ToolEventBase, IToolEvent_Attack, IToolEvent_Target, IToolEvent_ToolManager
 {
@@ -42,13 +42,14 @@ public class ToolEvent_Disruption : ToolEventBase, IToolEvent_Attack, IToolEvent
     protected override void Execute()
     {
         // ハンドが0じゃなけりゃ起動
-        if (toolManager.GetHandData().Count > 0)
+        var handData = toolManager.GetHandData();
+        if (handData.Count > 0)
         {
 
             EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
 
-            int rand = Random.Range(0, toolManager.GetHandData().Count);
-            int cost = toolManager.toolDataBank.toolDataList[(int)toolManager.GetHandData()[rand]].toolCost;
+            int rand = Random.Range(0, handData.Count);
+            int cost = toolManager.toolDataBank.toolDataList[(int)handData[rand]].toolCost;
             toolManager.HandTrash(rand);
 
             damage = cost * 10;

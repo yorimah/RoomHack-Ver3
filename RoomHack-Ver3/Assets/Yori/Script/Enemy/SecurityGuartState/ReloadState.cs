@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 public class ReloadState : IEnemyState
 {
@@ -11,22 +11,23 @@ public class ReloadState : IEnemyState
     private float timer = 0;
     public void Enter()
     {
-        enemy.NOWBULLET = enemy.MAXBULLET;
         timer = 0;
     }
 
     public void Execute()
     {
         timer += GameTimer.Instance.GetScaledDeltaTime();
-        if (timer >= enemy.gunData.ReloadTime)
+        float reloadTime = enemy.gunData != null ? enemy.gunData.ReloadTime : 0f;
+        if (timer >= reloadTime)
         {
-            enemy.ChangeState(EnemyStateType.Move);
+            enemy.NOWBULLET = enemy.MAXBULLET;
             timer = 0;
+            enemy.ChangeState(EnemyStateType.Move);
         }
     }
 
     public void Exit()
     {
-        enemy.NOWBULLET = enemy.gunData.MaxBullet;
+        timer = 0;
     }
 }

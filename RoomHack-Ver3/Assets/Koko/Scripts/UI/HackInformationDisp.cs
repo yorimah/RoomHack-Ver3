@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 
@@ -20,25 +20,31 @@ public class HackInformationDisp : MonoBehaviour
     GeneralUpdateText enemyNumText;
 
     GameObject target;
+    readonly System.Text.StringBuilder hackEventBuilder = new System.Text.StringBuilder();
 
     [Inject]
     IGetEnemyList getEnemyList;
 
     private void Update()
     {
-        List<EnemyBase> enemies = new List<EnemyBase>();
-        enemies.AddRange(getEnemyList.GetEnemies());
-        int enemyNum = enemies.Count;
-        for (int i = 0; i < enemies.Count; i++)
+        if (getEnemyList != null && enemyNumText != null)
         {
-            if (enemies[i].isDead)
+            var enemies = getEnemyList.GetEnemies();
+            int enemyNum = 0;
+            if (enemies != null)
             {
-                enemyNum--;
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    if (enemies[i] != null && !enemies[i].isDead)
+                    {
+                        enemyNum++;
+                    }
+                }
             }
+            enemyNumText.inputText = "Enemy:" + enemyNum.ToString();
         }
-        enemyNumText.inputText = "Enemy:" + enemyNum.ToString();
 
-        if (cameraPositionController.targetObject != null)
+        if (cameraPositionController != null && cameraPositionController.targetObject != null)
         {
             nameText.gameObject.SetActive(true);
             hpText.gameObject.SetActive(true);
@@ -73,26 +79,29 @@ public class HackInformationDisp : MonoBehaviour
             {
                 nameText.inputText = hackObject.HackObjectName;
 
-                string inputText = null;
-                foreach (var item in hackObject.nowHackEvent)
+                hackEventBuilder.Clear();
+                if (hackObject.nowHackEvent != null)
                 {
-                    inputText += item.thisToolTag.ToString();
-                    //if (item.TryGetComponent<IToolEvent_Time>(out var event_Time))
-                    //{
-                    //    inputText += " " + event_Time.timer.ToString("00.00");
-                    //}
-                    inputText += "\n";
+                    foreach (var item in hackObject.nowHackEvent)
+                    {
+                        if (item != null)
+                        {
+                            hackEventBuilder.Append(item.thisToolTag.ToString());
+                            hackEventBuilder.Append('\n');
+                        }
+                    }
                 }
-                inputText += " ";
-                nowHackText.inputText = inputText;
+                hackEventBuilder.Append(' ');
+                nowHackText.inputText = hackEventBuilder.ToString();
             }
 
         }
         else
         {
-            nameText.gameObject.SetActive(false);
-            hpText.gameObject.SetActive(false);
-            nowHackText.gameObject.SetActive(false);
+            target = null;
+            if (nameText != null) nameText.gameObject.SetActive(false);
+            if (hpText != null) hpText.gameObject.SetActive(false);
+            if (nowHackText != null) nowHackText.gameObject.SetActive(false);
         }
     }
 }

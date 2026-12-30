@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
 
@@ -15,13 +15,25 @@ public class TutorialSaveEdittor : MonoBehaviour
 
     void Start()
     {
-        PlayerSaveData playerSave = SaveManager.Instance.Load();
+        if (SaveManager.Instance == null)
+        {
+            return;
+        }
 
-        playerSave.deckList = loadDeck;
+        PlayerSaveData playerSave = SaveManager.Instance.Load();
+        if (playerSave == null)
+        {
+            return;
+        }
+
+        playerSave.deckList = new List<int>(loadDeck);
         playerSave.gunName = loadGun;
 
         SaveManager.Instance.Save(playerSave);
 
-        SceneManager.LoadScene(loadScene);
+        if (!string.IsNullOrEmpty(loadScene))
+        {
+            SceneManager.LoadScene(loadScene);
+        }
     }
 }

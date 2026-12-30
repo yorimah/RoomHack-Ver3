@@ -1,4 +1,4 @@
-﻿
+
 using UnityEngine;
 
 public class ToolEvent_VisionHack : ToolEventBase, IToolEvent_Target
@@ -59,7 +59,7 @@ public class ToolEvent_VisionHack : ToolEventBase, IToolEvent_Target
 
     protected override void Execute()
     {
-        halfViewerGenarater.CircleViewerUpdate(transform.up, 60);
+        halfViewerGenarater.CircleViewerUpdate(transform.up, diffusionRate);
         circleViewerGenarater.CircleViewerUpdate(transform.up, 360);
         if (!notEnemy)
         {
@@ -73,8 +73,8 @@ public class ToolEvent_VisionHack : ToolEventBase, IToolEvent_Target
 
     protected override void Exit()
     {
-        halfViewerGenarater.ViewDestroy();
-        circleViewerGenarater.ViewDestroy();
+        halfViewerGenarater?.ViewDestroy();
+        circleViewerGenarater?.ViewDestroy();
         EventRemove(hackTargetObject);
     }
 }

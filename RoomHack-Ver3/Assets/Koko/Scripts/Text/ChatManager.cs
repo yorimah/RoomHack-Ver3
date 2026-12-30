@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Cysharp.Threading.Tasks;
@@ -44,6 +44,8 @@ public class ChatManager : MonoBehaviour
     [SerializeField, Header("ウィンドウの大きさ")] Vector2 windowSize;
     [SerializeField] float waitSeconds;
 
+    private RectTransform nowTextBoxRect;
+
     private void Start()
     {
         _ = PopUpWindow();
@@ -51,15 +53,19 @@ public class ChatManager : MonoBehaviour
         text_L = chatBox_Left.GetComponent<Text>();
         text_R = chatBox_Right.GetComponent<Text>();
 
-        text_L.text = null;
-        text_R.text = null;
+        text_L.text = string.Empty;
+        text_R.text = string.Empty;
 
         // 開始時に一個目のチャットが出るように
         LineBreak(2);
-        nowText = chatText[chatNumber];
+        if (chatText != null && chatNumber < chatText.Count)
+        {
+            nowText = chatText[chatNumber];
+        }
 
         nowTextBox = Instantiate(boxPrefab, gameObject.transform.position + Vector3.up * 10, Quaternion.identity, this.transform);
         nowTextBox.transform.SetAsFirstSibling();
+        nowTextBoxRect = nowTextBox.GetComponent<RectTransform>();
 
         textBoxSize.y++;
     }
@@ -67,8 +73,11 @@ public class ChatManager : MonoBehaviour
     private void Update()
     {
         // チャット開始
-        if (chatNumber < chatText.Count)
+        if (chatText != null && chatNumber < chatText.Count)
         {
+            int currentSide = (chatSide != null && chatNumber < chatSide.Count) ? chatSide[chatNumber] : 0;
+            int prevSide = (chatSide != null && chatNumber > 0 && chatNumber - 1 < chatSide.Count) ? chatSide[chatNumber - 1] : currentSide;
+
             // 待機中
             if (nowText == null)
             {
@@ -77,7 +86,7 @@ public class ChatManager : MonoBehaviour
                 {
 
                     // サイドの変更確認
-                    if (chatNumber != 0 && chatSide[chatNumber] != chatSide[chatNumber - 1])
+                    if (chatNumber != 0 && currentSide != prevSide)
                     {
                         LineBreak(1);
 
@@ -85,8 +94,7 @@ public class ChatManager : MonoBehaviour
 
                         nowTextBox = Instantiate(boxPrefab, new Vector2(0, 100), Quaternion.identity, this.transform);
                         nowTextBox.transform.SetAsFirstSibling();
-
-
+                        nowTextBoxRect = nowTextBox.GetComponent<RectTransform>();
                     }
 
                     textBoxSize.y++;
@@ -98,18 +106,18 @@ public class ChatManager : MonoBehaviour
             else
             {
                 // テキスト打ち込み
-
                 timer += Time.deltaTime;
 
-                if (timer >= textSpeed || textSkip == true)
+                if (textIndex < nowText.Length && (timer >= textSpeed || textSkip == true))
                 {
-                    if (chatSide[chatNumber] == 0)
+                    char ch = nowText[textIndex];
+                    if (currentSide == 0)
                     {
-                        text_L.text += nowText.Substring(textIndex, 1);
+                        text_L.text += ch;
                     }
                     else
                     {
-                        text_R.text += nowText.Substring(textIndex, 1);
+                        text_R.text += ch;
                     }
 
                     timer = 0;
@@ -123,7 +131,7 @@ public class ChatManager : MonoBehaviour
                     }
                 }
 
-                NowBoxRectSet(nowTextBox, chatNumber, nowLine - (int)textBoxSize.y + 1, textBoxSize);
+                NowBoxRectSet(nowTextBoxRect, currentSide, nowLine - (int)textBoxSize.y + 1, textBoxSize);
 
                 // クリックでテキストスキップ
                 if (Input.GetMouseButtonDown(0))
@@ -177,15 +185,17 @@ public class ChatManager : MonoBehaviour
     }
 
     // テキストボックスの位置、大きさ
-    void NowBoxRectSet(GameObject _nowBox, int _chatNumber, int _line, Vector2 _boxSize)
+    void NowBoxRectSet(RectTransform nowBoxRect, int side, int _line, Vector2 _boxSize)
     {
+        if (nowBoxRect == null)
+        {
+            return;
+        }
         Vector2 textSize = new Vector2(50, 55);
         float flameSize = 20;
 
-        RectTransform nowBoxRect = _nowBox.GetComponent<RectTransform>();
-
         Vector2 rectPos = nowBoxRect.anchoredPosition;
-        rectPos.x = (-500 + (textSize.x / 2 * _boxSize.x)) * (chatSide[_chatNumber] == 0 ? 1 : -1);
+        rectPos.x = (-500 + (textSize.x / 2 * _boxSize.x)) * (side == 0 ? 1 : -1);
         rectPos.y = -(textSize.y * _line + textSize.y / 2 * _boxSize.y);
         nowBoxRect.anchoredPosition = rectPos;
 

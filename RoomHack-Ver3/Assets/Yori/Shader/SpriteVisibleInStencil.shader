@@ -6,116 +6,129 @@ Shader "Custom/SpriteVisibleInStencil"
         _Color("Tint", Color) = (1,1,1,1)
     }
 
-        SubShader
+    SubShader
+    {
+        Tags
         {
-            Tags { "Queue" = "Transparent" "RenderType" = "Transparent" }
-            LOD 100
-
-            // パス①：ステンシル=1（視界内）のとき、元の色で描画
-            Pass
-            {
-                Name "VisibleInStencil"
-
-                Blend SrcAlpha OneMinusSrcAlpha
-                ZWrite Off
-                Cull Off
-
-                Stencil
-                {
-                    Ref 1
-                    Comp Equal
-                    Pass Keep
-                }
-
-                HLSLPROGRAM
-                #pragma vertex vert
-                #pragma fragment frag
-                #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-                struct appdata_t
-                {
-                    float4 vertex : POSITION;
-                    float2 uv : TEXCOORD0;
-                };
-
-                struct v2f
-                {
-                    float4 position : SV_POSITION;
-                    float2 uv : TEXCOORD0;
-                };
-
-                sampler2D _MainTex;
-                float4 _MainTex_ST;
-                float4 _Color;
-
-                v2f vert(appdata_t v)
-                {
-                    v2f o;
-                    o.position = TransformObjectToHClip(v.vertex);
-                    o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                    return o;
-                }
-
-                half4 frag(v2f i) : SV_Target
-                {
-                    // 通常の見た目で描画
-                    return tex2D(_MainTex, i.uv) * _Color;
-                }
-                ENDHLSL
-            }
-
-            // パス②：ステンシル≠1（視界外）のとき、黒で描画
-            Pass
-            {
-                Name "HiddenOutsideStencil"
-
-                Blend SrcAlpha OneMinusSrcAlpha
-                ZWrite Off
-                Cull Off
-
-                Stencil
-                {
-                    Ref 1
-                    Comp NotEqual
-                    Pass Keep
-                }
-
-                HLSLPROGRAM
-                #pragma vertex vert
-                #pragma fragment fragBlack
-                #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-                struct appdata_t
-                {
-                    float4 vertex : POSITION;
-                    float2 uv : TEXCOORD0;
-                };
-
-                struct v2f
-                {
-                    float4 position : SV_POSITION;
-                    float2 uv : TEXCOORD0;
-                };
-
-                sampler2D _MainTex;
-                float4 _MainTex_ST;
-                float4 _Color;
-
-                v2f vert(appdata_t v)
-                {
-                    v2f o;
-                    o.position = TransformObjectToHClip(v.vertex);
-                    o.uv = TRANSFORM_TEX(v.uv, _MainTex);
-                    return o;
-                }
-
-                half4 fragBlack(v2f i) : SV_Target
-                {
-                    // アルファは元画像のまま、色だけ黒にする
-                    float alpha = tex2D(_MainTex, i.uv).a * _Color.a;
-                    return float4(0, 0, 0, alpha);
-                }
-                ENDHLSL
-            }
+            "Queue" = "Transparent"
+            "RenderType" = "Transparent"
+            "RenderPipeline" = "UniversalPipeline"
         }
+        LOD 100
+
+        // Pass 1: Draw original sprite color where stencil == 1 (inside FOV)
+        Pass
+        {
+            Name "VisibleInStencil"
+            Tags { "LightMode" = "Universal2D" }
+
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            Stencil
+            {
+                Ref 1
+                Comp Equal
+                Pass Keep
+            }
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct appdata_t
+            {
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct v2f
+            {
+                float4 position : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                half4 _Color;
+            CBUFFER_END
+
+            v2f vert(appdata_t v)
+            {
+                v2f o;
+                o.position = TransformObjectToHClip(v.vertex.xyz);
+                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                return o;
+            }
+
+            half4 frag(v2f i) : SV_Target
+            {
+                return SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv) * _Color;
+            }
+            ENDHLSL
+        }
+
+        // Pass 2: Draw silhouette in black where stencil != 1 (outside FOV)
+        Pass
+        {
+            Name "HiddenOutsideStencil"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+
+            Stencil
+            {
+                Ref 1
+                Comp NotEqual
+                Pass Keep
+            }
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment fragBlack
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct appdata_t
+            {
+                float4 vertex : POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct v2f
+            {
+                float4 position : SV_POSITION;
+                float2 uv : TEXCOORD0;
+            };
+
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _MainTex_ST;
+                half4 _Color;
+            CBUFFER_END
+
+            v2f vert(appdata_t v)
+            {
+                v2f o;
+                o.position = TransformObjectToHClip(v.vertex.xyz);
+                o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                return o;
+            }
+
+            half4 fragBlack(v2f i) : SV_Target
+            {
+                half alpha = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a;
+                return half4(0, 0, 0, alpha);
+            }
+            ENDHLSL
+        }
+    }
 }

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_Time
 {
@@ -53,7 +53,7 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
         // 終了条件
         timer -= GameTimer.Instance.GetScaledDeltaTime();
-        if (timer <= 0 || (hackTargetObject.TryGetComponent<EnemyBase>(out var enemy) && enemy.isDead))
+        if (timer <= 0 || targetData.isDead)
         {
             EventEnd();
         }

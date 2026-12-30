@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 public class DeckSystem : MonoBehaviour
@@ -72,6 +72,7 @@ public class DeckSystem : MonoBehaviour
     public void DeckGenerate()
     {
         //Debug.Log("デッキ生成！");
+        toolDeck.Clear();
         toolDeck.AddRange(setList);
         Shuffle(toolDeck);
     }

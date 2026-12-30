@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 public class PlayerPauseState : IPlayerState
 {
@@ -25,7 +25,12 @@ public class PlayerPauseState : IPlayerState
         if (GameTimer.Instance.playTime > 0)
         {
             GameTimer.Instance.SetHackModeTimeScale();
-            playerStateContoller.ChangeState(PlayerStateType.Hack);
+            var targetState = playerStateContoller.previousStateType;
+            if (targetState == PlayerStateType.Pause || targetState == PlayerStateType.Die)
+            {
+                targetState = PlayerStateType.Hack;
+            }
+            playerStateContoller.ChangeState(targetState);
         }
     }
 

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class CameraEffectController : MonoBehaviour
 {
@@ -10,15 +10,19 @@ public class CameraEffectController : MonoBehaviour
 
     private void Update()
     {
-        if (GameTimer.Instance.IsHackTime)
+        if (GameTimer.Instance == null || actionCamera == null || hackCamera == null)
         {
-            actionCamera.SetActive(false);
-            hackCamera.SetActive(true);
+            return;
         }
-        else
+
+        bool isHack = GameTimer.Instance.IsHackTime;
+        if (actionCamera.activeSelf == isHack)
         {
-            actionCamera.SetActive(true);
-            hackCamera.SetActive(false);
+            actionCamera.SetActive(!isHack);
+        }
+        if (hackCamera.activeSelf != isHack)
+        {
+            hackCamera.SetActive(isHack);
         }
     }
 }

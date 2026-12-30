@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
@@ -27,19 +27,33 @@ public class EffectScreenManager : MonoBehaviour
 
     [SerializeField, Header("アタッチしてね")]
     List<Image> screenList = new List<Image>();
+    private readonly Dictionary<int, Coroutine> activeFadeCoroutines = new Dictionary<int, Coroutine>();
 
     // 透過度セット
     // フェードとセットで使用すること
     public void SetScreenOpacity(int _index, float _opacity)
     {
-        screenList[_index].color = new Color(screenList[_index].color.r, screenList[_index].color.g, screenList[_index].color.b, _opacity);
+        if (_index < 0 || _index >= screenList.Count || screenList[_index] == null)
+        {
+            return;
+        }
+        Color c = screenList[_index].color;
+        screenList[_index].color = new Color(c.r, c.g, c.b, _opacity);
     }
 
     // フェード、ratioが1以上でフェードイン、1未満でフェードアウト
     // フェード前にSetScreenOpacityを起動すること
     public void ScreenFade(int _index, float _ratio)
     {
-        StartCoroutine(FadeSequence(_index, _ratio));
+        if (_index < 0 || _index >= screenList.Count || screenList[_index] == null)
+        {
+            return;
+        }
+        if (activeFadeCoroutines.TryGetValue(_index, out Coroutine running) && running != null)
+        {
+            StopCoroutine(running);
+        }
+        activeFadeCoroutines[_index] = StartCoroutine(FadeSequence(_index, _ratio));
     }
 
     IEnumerator FadeSequence(int _index, float _ratio)

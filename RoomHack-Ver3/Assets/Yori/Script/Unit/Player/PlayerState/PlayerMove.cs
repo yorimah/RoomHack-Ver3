@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class PlayerMove
 {
@@ -33,15 +33,36 @@ public class PlayerMove
 
     public void Blink()
     {
-        float blinkNum = 3;
+        if (playerRigidbody2D == null || Camera.main == null)
+        {
+            return;
+        }
 
+        float blinkNum = 3f;
         Vector3 pos = Camera.main.ScreenToWorldPoint(Input.mousePosition) - playerRigidbody2D.transform.position;
         pos.z = 0;
-        playerRigidbody2D.transform.position += pos.normalized * blinkNum;
+        if (pos.sqrMagnitude <= Mathf.Epsilon)
+        {
+            return;
+        }
+
+        Vector2 dir = pos.normalized;
+        float distance = blinkNum;
+        int wallMask = LayerMask.GetMask("Wall", "Wall_Window");
+        RaycastHit2D hit = Physics2D.Raycast(playerRigidbody2D.transform.position, dir, blinkNum, wallMask);
+        if (hit.collider != null)
+        {
+            distance = Mathf.Max(0f, hit.distance - 0.1f);
+        }
+
+        playerRigidbody2D.transform.position += (Vector3)(dir * distance);
     }
 
     public void EdgeRun()
     {
-        playerRigidbody2D.linearVelocity = PlayerMoveVector(playerInput.MoveValue(), getMoveSpeed.MoveSpeed);
+        if (playerRigidbody2D != null)
+        {
+            playerRigidbody2D.linearVelocity = PlayerMoveVector(playerInput.MoveValue(), getMoveSpeed.MoveSpeed);
+        }
     }
 }

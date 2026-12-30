@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_Time, IToolEvent_Attack
@@ -32,6 +32,7 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
 
     GameObject effect;
+    EnemyBase targetEnemy;
 
     protected override void Enter()
     {
@@ -40,6 +41,7 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
         effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Fire, this.gameObject, Vector2.zero);
 
         GetDamageable(hackTargetObject);
+        targetEnemy = hackTargetObject.GetComponent<EnemyBase>();
 
         timer = setTime;
         damageTimer = damageTime;
@@ -47,27 +49,36 @@ public class ToolEvent_OverHeat : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     protected override void Execute()
     {
+        if (targetEnemy != null && targetEnemy.isDead)
+        {
+            EventEnd();
+            return;
+        }
+
         // 稼働処理
-        damageTimer -= GameTimer.Instance.GetScaledDeltaTime();
+        float dt = GameTimer.Instance.GetScaledDeltaTime();
+        damageTimer -= dt;
         if (damageTimer <= 0)
         {
             damageable.HackDmg(damage, 0);
-            damageTimer = damageTime;
+            damageTimer += damageTime;
         }
         Tracking(hackTargetObject);
 
         // 終了設定
-        timer -= GameTimer.Instance.GetScaledDeltaTime();
-        if (timer <= 0 || (hackTargetObject.TryGetComponent<EnemyBase>(out var enemy) && enemy.isDead))
+        timer -= dt;
+        if (timer <= 0 || (targetEnemy != null && targetEnemy.isDead))
         {
-            
-            effect.GetComponent<ParticleSystem>().Stop();
             EventEnd();
         }
     }
 
     protected override void Exit()
     {
+        if (effect != null && effect.TryGetComponent<ParticleSystem>(out var ps))
+        {
+            ps.Stop();
+        }
         EventRemove(hackTargetObject);
     }
 }

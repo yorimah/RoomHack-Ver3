@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
 public class MoneyView : MonoBehaviour
@@ -13,8 +13,18 @@ public class MoneyView : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        moneyText = moneyText.GetComponent<Text>();
-        moneyText.text = "Money : " + money;
+        if (moneyText == null)
+        {
+            moneyText = GetComponent<Text>();
+        }
+        if (getMoneyNum != null)
+        {
+            money = getMoneyNum.GetMoneyNum();
+        }
+        if (moneyText != null)
+        {
+            moneyText.text = "Money : " + money;
+        }
     }
 
     // Update is called once per frame

@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class PlayerGlobalState : IPlayerState
@@ -21,7 +21,10 @@ public class PlayerGlobalState : IPlayerState
     {
         if (GameTimer.Instance.playTime <= 0)
         {
-            playerStateContoller.ChangeState(PlayerStateType.Pause);
+            if (playerStateContoller.stateType != PlayerStateType.Pause)
+            {
+                playerStateContoller.ChangeState(PlayerStateType.Pause);
+            }
             return;
         }
         float delta = GameTimer.Instance.GetScaledDeltaTime();

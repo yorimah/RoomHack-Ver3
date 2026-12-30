@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using Zenject;
 using UnityEngine.EventSystems;
@@ -34,11 +34,11 @@ public class RelicButtonController : MonoBehaviour, IPointerEnterHandler, IPoint
         backGroundRect = this.gameObject.GetComponent<RectTransform>();
         for (int i = 1; i < relicDataBank.relicDataList.Count; i++)
         {
-            insObj = Instantiate(insButtonObj, initButtonPos, Quaternion.identity).GetComponent<RelicBuyButton>();
-            insObjList.Add(insObj.gameObject.GetComponent<RectTransform>());
-            insObj.transform.parent = this.transform;
+            insObj = Instantiate(insButtonObj, initButtonPos, Quaternion.identity);
+            insObj.transform.SetParent(this.transform, false);
             insObj.transform.localPosition = new Vector3(0, 500 + buttonSpace * i, 0);
-            insObj.transform.localScale = new Vector3(1, 1, 1);
+            insObj.transform.localScale = Vector3.one;
+            insObjList.Add(insObj.GetComponent<RectTransform>());
             insObj.SetRelicButton(relicDataBank.relicDataList[i], setMoneyNum, setRelicList, addWindoList);
             insObj.gameObject.name = relicDataBank.relicDataList[i].nameText + "Button";
         }
@@ -46,15 +46,23 @@ public class RelicButtonController : MonoBehaviour, IPointerEnterHandler, IPoint
     bool OnMouse;
     public void Update()
     {
-        if (OnMouse)
+        if (OnMouse && insObjList.Count > 0 && backGroundRect != null)
         {
-            var scroll = Input.mouseScrollDelta.normalized.y * 2;
-            if (insObjList[insObjList.Count - 1].anchoredPosition.y - scroll * 10 <= backGroundRect.rect.height / 2
-            && insObjList[0].anchoredPosition.y - scroll * 10 >= -backGroundRect.rect.height / 2)
+            var scroll = Mathf.Clamp(Input.mouseScrollDelta.y, -2f, 2f);
+            if (Mathf.Approximately(scroll, 0f))
             {
-                foreach (var insObj in insObjList)
+                return;
+            }
+            float deltaY = -scroll * 10f;
+            if (insObjList[insObjList.Count - 1].anchoredPosition.y + deltaY <= backGroundRect.rect.height / 2f
+                && insObjList[0].anchoredPosition.y + deltaY >= -backGroundRect.rect.height / 2f)
+            {
+                foreach (var objRect in insObjList)
                 {
-                    insObj.localPosition += new Vector3(0, -scroll * 10, 0);
+                    if (objRect != null)
+                    {
+                        objRect.anchoredPosition += new Vector2(0f, deltaY);
+                    }
                 }
             }
         }

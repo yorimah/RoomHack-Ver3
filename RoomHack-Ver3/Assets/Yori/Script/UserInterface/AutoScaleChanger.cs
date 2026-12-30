@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class AutoScaleChanger : MonoBehaviour
@@ -14,9 +14,13 @@ public class AutoScaleChanger : MonoBehaviour
 
     public void Update()
     {
+        if (thisRectTransform == null)
+        {
+            return;
+        }
         foreach (var targetRect in targetRectTransformList)
         {
-            if (targetRect.sizeDelta != thisRectTransform.sizeDelta)
+            if (targetRect != null && targetRect.sizeDelta != thisRectTransform.sizeDelta)
             {
                 targetRect.sizeDelta = thisRectTransform.sizeDelta;
             }

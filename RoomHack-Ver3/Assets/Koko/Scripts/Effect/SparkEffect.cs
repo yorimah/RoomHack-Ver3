@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 public class SparkEffect : MonoBehaviour
@@ -22,7 +22,11 @@ public class SparkEffect : MonoBehaviour
             if (!lateAct)
             {
                 this.transform.position = startPos;
-                this.transform.localEulerAngles = endPos - startPos;
+                Vector2 dir = endPos - startPos;
+                if (dir.sqrMagnitude > Mathf.Epsilon)
+                {
+                    this.transform.localEulerAngles = new Vector3(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                }
 
                 lateAct = true;
             }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
@@ -33,6 +33,8 @@ public class RamUIDisp : MonoBehaviour
     GeneralUpdateText ramText;
 
     List<GameObject> ramUIList = new List<GameObject>();
+    List<Image> ramImageList = new List<Image>();
+    List<RectTransform> ramRectList = new List<RectTransform>();
 
     [Inject]
     IUseableRam useableRam;
@@ -44,14 +46,19 @@ public class RamUIDisp : MonoBehaviour
         for (int i = 0; i < maxRamCap; i++)
         {
             GameObject ramObj = Instantiate(ramUIPrefab, this.transform.position, Quaternion.identity, this.gameObject.transform);
-            
+            RectTransform ramRect = ramObj.GetComponent<RectTransform>();
+            Image ramImage = ramObj.GetComponent<Image>();
+
             ramUIList.Add(ramObj);
+            ramRectList.Add(ramRect);
+            ramImageList.Add(ramImage);
 
-            Vector3 rot = ramObj.GetComponent<RectTransform>().localEulerAngles;
-            rot.z = 90;
-            ramObj.GetComponent<RectTransform>().localEulerAngles = rot;
-
-
+            if (ramRect != null)
+            {
+                Vector3 rot = ramRect.localEulerAngles;
+                rot.z = 90;
+                ramRect.localEulerAngles = rot;
+            }
         }
 
     }
@@ -61,41 +68,39 @@ public class RamUIDisp : MonoBehaviour
 
         nowRamCap = (int)useableRam.RamNow;
 
-        for (int i = 0; i < maxRamCap; i++)
+        for (int i = 0; i < maxRamCap && i < ramImageList.Count; i++)
         {
+            if (ramImageList[i] == null) continue;
             if (nowRamCap > i)
             {
                 if (nowRamCap - willUseRam <= i)
                 {
-                    ramUIList[i].GetComponent<Image>().sprite = ramWillUse;
+                    ramImageList[i].sprite = ramWillUse;
                 }
                 else
                 {
-                    ramUIList[i].GetComponent<Image>().sprite = ramFill;
+                    ramImageList[i].sprite = ramFill;
                 }
             }
             else
             {
-                ramUIList[i].GetComponent<Image>().sprite = ramUsed;
+                ramImageList[i].sprite = ramUsed;
             }
         }
 
         for (int i = 0; i < ramUIList.Count; i++)
         {
-            // hackモード時に半透明化
-            //if (isSkelton)
-            //if (GameTimer.Instance.IsHackTime)
+            if (i < ramImageList.Count && ramImageList[i] != null)
             {
-                ramUIList[i].GetComponent<Image>().color = new Color(1, 1, 1, 1);
+                ramImageList[i].color = Color.white;
             }
-            //else
-            //{
-            //    ramUIList[i].GetComponent<Image>().color = new Color(1, 1, 1, 0.5f);
-            //}
 
             // 位置設定
-            Vector2 ramPos = defaultPos + new Vector2((maxRamCap - 1) * -space.x / 2 + i * space.x, (maxRamCap - 1) * -space.y / 2 + i * space.y);
-            ramUIList[i].GetComponent<RectTransform>().anchoredPosition = ramPos;
+            if (i < ramRectList.Count && ramRectList[i] != null)
+            {
+                Vector2 ramPos = defaultPos + new Vector2((maxRamCap - 1) * -space.x / 2 + i * space.x, (maxRamCap - 1) * -space.y / 2 + i * space.y);
+                ramRectList[i].anchoredPosition = ramPos;
+            }
         }
 
         //現在のramの値が変わると

@@ -73,6 +73,11 @@ crashlytics-build.properties
 RoomHack-Ver3/ProjectSettings/ShaderGraphSettings.asset
 *.mp4
 /Assets/EditorSaves/*
+/RoomHack-Ver3/[Rr]ecordings/
+/RoomHack-Ver3/[Mm]emoryCaptures/
+/RoomHack-Ver3/Assets/EditorSaves/*
+/RoomHack-Ver3/Assets/_Recovery/
+/RoomHack-Ver3/Assets/Plugins/Editor/JetBrains*
 RoomHack-Ver3/Assets/Plugins/Zenject/OptionalExtras/ReflectionBaking/Zenject-ReflectionBaking.csproj.meta
 RoomHack-Ver3/Assets/Plugins/Zenject/OptionalExtras/Signals/Zenject-Signals.csproj.meta
 RoomHack-Ver3/Assets/Plugins/Zenject/Source/Zenject.csproj.meta

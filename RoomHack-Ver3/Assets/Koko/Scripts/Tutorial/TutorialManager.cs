@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class TutorialManager : MonoBehaviour
 {
@@ -12,20 +12,49 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] Vector2 textPos;
     [SerializeField] string explains;
 
+    private RectTransform explainTextRect;
+
+    private void Awake()
+    {
+        if (explainText != null)
+        {
+            explainTextRect = explainText.GetComponent<RectTransform>();
+        }
+    }
+
     private void Update()
     {
-        Vector2 moveVec = (muskPos - (Vector2)muskRect.localPosition) / 10;
-        muskRect.localPosition += (Vector3)moveVec;
+        float t = 1f - Mathf.Pow(0.9f, Time.deltaTime * 60f);
 
-        Vector2 scaleVec = (muskSize - muskRect.sizeDelta) / 10;
-        muskRect.sizeDelta += scaleVec;
+        if (muskRect != null)
+        {
+            Vector2 moveVec = (muskPos - (Vector2)muskRect.localPosition) * t;
+            muskRect.localPosition += (Vector3)moveVec;
 
-        explainText.GetComponent<RectTransform>().localPosition = textPos;
-        explainText.inputText = explains;
+            Vector2 scaleVec = (muskSize - muskRect.sizeDelta) * t;
+            muskRect.sizeDelta += scaleVec;
+        }
+
+        if (explainText != null)
+        {
+            if (explainTextRect == null)
+            {
+                explainTextRect = explainText.GetComponent<RectTransform>();
+            }
+            if (explainTextRect != null)
+            {
+                explainTextRect.localPosition = textPos;
+            }
+            explainText.inputText = explains;
+        }
     }
 
     public void SetStatus(TutorialData _data)
     {
+        if (_data == null)
+        {
+            return;
+        }
         muskPos = _data.muskPos;
         muskSize = _data.muskSize;
         textPos = _data.textPos;
