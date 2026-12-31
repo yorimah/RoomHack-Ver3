@@ -88,8 +88,22 @@ public class DetonationObject : BombCore, IHackObject, IDamageable
         _ = DieBomb();
     }
 
+    protected override int GetBlastDamageLayer()
+    {
+        // 爆発ドラム缶は無差別（プレイヤー・敵・ドア・他ドラム缶すべてに命中）
+        return 4;
+    }
+
     public async UniTask DieBomb()
     {
+        foreach (var col in GetComponents<Collider2D>())
+        {
+            col.enabled = false;
+        }
+        foreach (var sr in GetComponentsInChildren<SpriteRenderer>())
+        {
+            sr.enabled = false;
+        }
         await UniTask.Yield(cancellationToken: this.GetCancellationTokenOnDestroy());
         Bomb(() => gameObject.SetActive(false));
     }

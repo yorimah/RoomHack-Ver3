@@ -20,6 +20,7 @@ public class SecurityRobotIdleState : IEnemyState
     // 分割数
     private int segment = 20;
 
+    private GameObject viewRange;
     private Rigidbody2D enemyRigidBody;
 
     private float checkDistance = 1;
@@ -29,7 +30,7 @@ public class SecurityRobotIdleState : IEnemyState
         playerCheck = enemy.playerCheck;
         enemyRigidBody = enemy.GetComponent<Rigidbody2D>();
         Material shotRanageMaterial = _shotRanageMaterial;
-        GameObject viewRange = new GameObject(enemy.gameObject.name + "ViewRange");
+        viewRange = new GameObject(enemy.gameObject.name + "ViewRange");
         viewRange.transform.SetParent(enemy.transform, false);
         viewRange.AddComponent<MeshRenderer>();
         viewRange.AddComponent<MeshFilter>();
@@ -120,11 +121,13 @@ public class SecurityRobotIdleState : IEnemyState
     }
     public void ViewMesh()
     {
-        if (mesh != null)
+        if (mesh != null && viewRange != null)
         {
             mesh.Clear();
 
-            vertices[0] = enemy.transform.position;
+            Transform viewTransform = viewRange.transform;
+            Vector3 originWorld = enemy.transform.position;
+            vertices[0] = Vector3.zero;
 
             float angle = 60 * 2f;
 
@@ -135,17 +138,19 @@ public class SecurityRobotIdleState : IEnemyState
                 Quaternion rot = Quaternion.AngleAxis(diffusionAngle, Vector3.forward);
                 Vector3 dir = rot * enemy.transform.up;
 
-                RaycastHit2D hit = Physics2D.Raycast(enemy.transform.position, dir, viewDistance, enemy.GetObstacleMask());
+                RaycastHit2D hit = Physics2D.Raycast(originWorld, dir, viewDistance, enemy.GetObstacleMask());
+                Vector3 worldPoint;
                 if (hit.collider != null)
                 {
                     // 障害物に当たったらその地点を頂点にする
-                    vertices[i + 1] = hit.point;
+                    worldPoint = hit.point;
                 }
                 else
                 {
                     // 何もなければ円周上の点
-                    vertices[i + 1] = enemy.transform.position + dir * viewDistance;
+                    worldPoint = originWorld + dir * viewDistance;
                 }
+                vertices[i + 1] = viewTransform.InverseTransformPoint(worldPoint);
 
                 if (i < segment)
                 {

@@ -99,6 +99,20 @@ public class WindowSystem : MonoBehaviour
         windowRect.localPosition = prevPos;
     }
 
+    private const int AnimSteps = 10;
+
+    private Vector2 GetMaximizeTargetSize()
+    {
+        if (windowRect != null && windowRect.parent is RectTransform parentRect
+            && parentRect.rect.width > 0f && parentRect.rect.height > 0f)
+        {
+            return parentRect.rect.size;
+        }
+        Canvas canvas = windowRect != null ? windowRect.GetComponentInParent<Canvas>() : null;
+        float scaleFactor = (canvas != null && canvas.scaleFactor > 0f) ? canvas.scaleFactor : 1f;
+        return new Vector2(Screen.width, Screen.height) / scaleFactor;
+    }
+
     async UniTask<bool> PlayOpenAnim()
     {
         if (windowRect == null || setWindowSize.x <= 0f || setWindowSize.y <= 0f)
@@ -109,15 +123,22 @@ public class WindowSystem : MonoBehaviour
         var token = this.GetCancellationTokenOnDestroy();
         try
         {
-            windowRect.sizeDelta += new Vector2(0, 10);
-            while (windowRect.rect.width < setWindowSize.x)
+            float startWidth = windowRect.sizeDelta.x;
+            float startHeight = Mathf.Max(10f, windowRect.sizeDelta.y);
+            windowRect.sizeDelta = new Vector2(startWidth, startHeight);
+
+            for (int i = 1; i <= AnimSteps; i++)
             {
-                windowRect.sizeDelta += new Vector2(setWindowSize.x / 10f, 0);
+                float t = i / (float)AnimSteps;
+                float w = Mathf.Lerp(startWidth, setWindowSize.x, t);
+                windowRect.sizeDelta = new Vector2(w, startHeight);
                 await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
             }
-            while (windowRect.rect.height < setWindowSize.y)
+            for (int i = 1; i <= AnimSteps; i++)
             {
-                windowRect.sizeDelta += new Vector2(0, setWindowSize.y / 10f);
+                float t = i / (float)AnimSteps;
+                float h = Mathf.Lerp(startHeight, setWindowSize.y, t);
+                windowRect.sizeDelta = new Vector2(setWindowSize.x, h);
                 await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
             }
             windowRect.sizeDelta = setWindowSize;
@@ -131,21 +152,27 @@ public class WindowSystem : MonoBehaviour
     async UniTask<bool> PlayCloseAnim()
     {
         if (windowRect == null) return false;
-        float stepX = Mathf.Max(1f, windowRect.rect.width / 10f);
-        float stepY = Mathf.Max(1f, windowRect.rect.height / 10f);
         var token = this.GetCancellationTokenOnDestroy();
         try
         {
-            while (windowRect.rect.height > 10)
+            float startWidth = windowRect.sizeDelta.x;
+            float startHeight = windowRect.sizeDelta.y;
+
+            for (int i = 1; i <= AnimSteps; i++)
             {
-                windowRect.sizeDelta = new Vector2(windowRect.sizeDelta.x, Mathf.Max(0f, windowRect.sizeDelta.y - stepY));
+                float t = i / (float)AnimSteps;
+                float h = Mathf.Lerp(startHeight, 0f, t);
+                windowRect.sizeDelta = new Vector2(startWidth, Mathf.Max(0f, h));
                 await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
             }
-            while (windowRect.rect.width > 10)
+            for (int i = 1; i <= AnimSteps; i++)
             {
-                windowRect.sizeDelta = new Vector2(Mathf.Max(0f, windowRect.sizeDelta.x - stepX), windowRect.sizeDelta.y);
+                float t = i / (float)AnimSteps;
+                float w = Mathf.Lerp(startWidth, 0f, t);
+                windowRect.sizeDelta = new Vector2(Mathf.Max(0f, w), 0f);
                 await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
             }
+            windowRect.sizeDelta = Vector2.zero;
             return true;
         }
         catch (System.OperationCanceledException)
@@ -159,18 +186,26 @@ public class WindowSystem : MonoBehaviour
         var token = this.GetCancellationTokenOnDestroy();
         try
         {
+            Vector2 targetSize = GetMaximizeTargetSize();
+            float startWidth = windowRect.sizeDelta.x;
+            float startHeight = windowRect.sizeDelta.y;
             windowRect.localPosition = Vector3.zero;
-            while (windowRect.rect.width < Screen.width)
+
+            for (int i = 1; i <= AnimSteps; i++)
             {
-                windowRect.sizeDelta += new Vector2(Screen.width / 10f, 0);
+                float t = i / (float)AnimSteps;
+                float w = Mathf.Lerp(startWidth, targetSize.x, t);
+                windowRect.sizeDelta = new Vector2(w, startHeight);
                 await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
             }
-            while (windowRect.rect.height < Screen.height)
+            for (int i = 1; i <= AnimSteps; i++)
             {
-                windowRect.sizeDelta += new Vector2(0, Screen.height / 10f);
+                float t = i / (float)AnimSteps;
+                float h = Mathf.Lerp(startHeight, targetSize.y, t);
+                windowRect.sizeDelta = new Vector2(targetSize.x, h);
                 await UniTask.WaitForSeconds(waitSeconds, ignoreTimeScale: true, cancellationToken: token);
             }
-            windowRect.sizeDelta = new Vector2(Screen.width, Screen.height);
+            windowRect.sizeDelta = targetSize;
             return true;
         }
         catch (System.OperationCanceledException)

@@ -62,7 +62,8 @@ public class SaveManager
             var loaded = JsonConvert.DeserializeObject<PlayerSaveData>(json);
             if (loaded == null)
             {
-                Debug.LogWarning("セーブデータが破損しているため初期化します。");
+                Debug.LogWarning("セーブデータが破損しているためバックアップ後に初期化します。");
+                BackupCorruptSave(SaveFilePath);
                 loaded = InitializeSaveData();
                 Save(loaded);
             }
@@ -70,12 +71,34 @@ public class SaveManager
             loaded.relicEvents ??= new List<int>();
             return loaded;
         }
-        catch (System.Exception e)
+        catch (JsonException e)
         {
-            Debug.LogError("ロードに失敗したため初期化します: " + e.Message);
+            Debug.LogError("セーブデータ JSON が破損しているためバックアップ後に初期化します: " + e.Message);
+            BackupCorruptSave(SaveFilePath);
             PlayerSaveData fallback = InitializeSaveData();
             Save(fallback);
             return fallback;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogError("ロード中にエラーが発生しました（既存ファイルは上書きしません）: " + e.Message);
+            return InitializeSaveData();
+        }
+    }
+
+    private void BackupCorruptSave(string path)
+    {
+        try
+        {
+            if (File.Exists(path))
+            {
+                string backupPath = path + ".bak";
+                File.Copy(path, backupPath, true);
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("破損セーブデータのバックアップに失敗しました: " + e.Message);
         }
     }
 

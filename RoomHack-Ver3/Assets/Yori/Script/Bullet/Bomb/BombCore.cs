@@ -26,6 +26,11 @@ public class BombCore : MonoBehaviour
 
 
     private CancellationTokenSource cancellationTokenSource;
+    protected virtual int GetBlastDamageLayer()
+    {
+        return TryGetComponent<IDamageable>(out var selfDamageable) ? selfDamageable.hitDamegeLayer : 4;
+    }
+
     public void Bomb(Action onComplete = null)
     {
         if (SeManager.Instance != null)
@@ -38,7 +43,7 @@ public class BombCore : MonoBehaviour
         {
             bombBlast.explosionPower = explosionPower;
             bombBlast.explosionRadial = explosionRadial;
-            bombBlast.hitDamegeLayer = TryGetComponent<IDamageable>(out var selfDamageable) ? selfDamageable.hitDamegeLayer : 4;
+            bombBlast.hitDamegeLayer = GetBlastDamageLayer();
             bomBlastCircleCollider = bombBlast.GetComponent<CircleCollider2D>();
             bombBlast.isExplosion = true;
         }

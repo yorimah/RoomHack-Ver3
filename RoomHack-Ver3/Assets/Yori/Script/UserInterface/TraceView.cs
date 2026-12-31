@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
 
@@ -14,17 +14,28 @@ public class TraceView : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        traceText = traceText.GetComponent<Text>();
-        traceFloat = getTrace.GetTrace();
-        traceText.text = "Trace : " + traceFloat.ToString("F1");
+        if (traceText == null)
+        {
+            traceText = GetComponent<Text>();
+        }
+        if (getTrace != null && traceText != null)
+        {
+            traceFloat = getTrace.GetTrace();
+            traceText.text = "Trace : " + traceFloat.ToString("F1");
+        }
     }
 
     // Update is called once per frame
     void Update()
     {
-        if (traceFloat != getTrace.GetTrace())
+        if (getTrace == null || traceText == null)
         {
-            traceFloat = getTrace.GetTrace();
+            return;
+        }
+        float currentTrace = getTrace.GetTrace();
+        if (traceFloat != currentTrace)
+        {
+            traceFloat = currentTrace;
             traceText.text = "Trace : " + traceFloat.ToString("F1");
         }
     }
