@@ -9,6 +9,7 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -18,7 +19,9 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
     public float timer { get; set; } = 0;
 
 
-    EnemyBase targetData;
+    EnemyBase targetEnemy;
+    Door targetDoor;
+    DetonationObject targetDetonation;
     int startArmor;
     int disArmor = 20;
 
@@ -26,24 +29,67 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
 
     bool hasValidTarget;
 
+    private int GetCurrentArmor()
+    {
+        if (targetEnemy != null) return targetEnemy.armorInt;
+        if (targetDoor != null) return targetDoor.armorInt;
+        if (targetDetonation != null) return targetDetonation.armorInt;
+        return 0;
+    }
+
+    private void SetCurrentArmor(int value)
+    {
+        if (targetEnemy != null) targetEnemy.armorInt = value;
+        else if (targetDoor != null) targetDoor.armorInt = value;
+        else if (targetDetonation != null) targetDetonation.armorInt = value;
+    }
+
+    private bool HasLiveTarget()
+    {
+        if (targetEnemy != null) return true;
+        if (targetDoor != null) return true;
+        if (targetDetonation != null) return true;
+        return false;
+    }
+
+    private bool IsTargetDead()
+    {
+        if (targetEnemy != null) return targetEnemy.isDead;
+        if (targetDoor != null) return targetDoor.NowHitPoint <= 0f;
+        if (targetDetonation != null) return targetDetonation.NowHitPoint <= 0f;
+        return true;
+    }
+
     protected override void Enter()
     {
         hasValidTarget = false;
+        targetEnemy = null;
+        targetDoor = null;
+        targetDetonation = null;
+
         if (hackTargetObject == null)
         {
             EventEnd();
             return;
         }
 
-        targetData = hackTargetObject.GetComponent<EnemyBase>();
-        if (targetData == null)
+        targetEnemy = hackTargetObject.GetComponent<EnemyBase>();
+        if (targetEnemy == null)
+        {
+            targetDoor = hackTargetObject.GetComponent<Door>();
+        }
+        if (targetEnemy == null && targetDoor == null)
+        {
+            targetDetonation = hackTargetObject.GetComponent<DetonationObject>();
+        }
+        if (!HasLiveTarget())
         {
             EventEnd();
             return;
         }
 
         hasValidTarget = true;
-        startArmor = targetData.armorInt;
+        startArmor = GetCurrentArmor();
         if (hackTargetObject.TryGetComponent<IHackObject>(out var hackObj) && hackObj.nowHackEvent != null)
         {
             foreach (var ev in hackObj.nowHackEvent)
@@ -57,25 +103,29 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
         }
 
         EventAdd(hackTargetObject);
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        if (EffectManager.Instance != null)
+        {
+            effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        }
         timer = setTime;
     }
 
     protected override void Execute()
     {
-        if (!hasValidTarget || targetData == null || hackTargetObject == null)
+        if (!hasValidTarget || !HasLiveTarget() || hackTargetObject == null)
         {
             EventEnd();
             return;
         }
 
         // 稼働処理
-        targetData.armorInt = Mathf.Max(0, startArmor - disArmor);
+        SetCurrentArmor(Mathf.Max(0, startArmor - disArmor));
         Tracking(hackTargetObject);
 
         // 終了条件
-        timer -= GameTimer.Instance.GetScaledDeltaTime();
-        if (timer <= 0 || targetData.isDead)
+        float dt = GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime;
+        timer -= dt;
+        if (timer <= 0 || IsTargetDead())
         {
             EventEnd();
         }
@@ -97,9 +147,9 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
                     }
                 }
             }
-            if (!hasOtherActive && targetData != null)
+            if (!hasOtherActive && HasLiveTarget())
             {
-                targetData.armorInt = startArmor;
+                SetCurrentArmor(startArmor);
             }
         }
         EventRemove(hackTargetObject);
@@ -108,5 +158,8 @@ public class ToolEvent_Armorust : ToolEventBase, IToolEvent_Target, IToolEvent_T
             ps.Stop();
         }
         hasValidTarget = false;
+        targetEnemy = null;
+        targetDoor = null;
+        targetDetonation = null;
     }
 }

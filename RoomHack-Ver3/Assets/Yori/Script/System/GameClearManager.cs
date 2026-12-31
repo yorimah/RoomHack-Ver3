@@ -36,6 +36,10 @@ public class GameClearManager : MonoBehaviour
         data = SaveManager.Instance.Load();
         trace = data.trace;
         data.trace += plusTrace;
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.Save(data);
+        }
         if (GameOverText.Length > 2 && GameOverText[2] != null)
             GameOverText[2].GetComponent<Text>().text = "stage : " + data.score_Stage;
         if (GameOverText.Length > 3 && GameOverText[3] != null)
@@ -67,7 +71,7 @@ public class GameClearManager : MonoBehaviour
     {
         try
         {
-            await UniTask.Delay(TimeSpan.FromSeconds(skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(skipValue), ignoreTimeScale: true, cancellationToken: token);
 
             for (int i = 0; i < 100; i++)
             {
@@ -82,21 +86,21 @@ public class GameClearManager : MonoBehaviour
                 }
             }
 
-            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             GameOverText[0].SetActive(true);
 
-            await UniTask.Delay(TimeSpan.FromSeconds(1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             GameOverText[1].SetActive(true);
 
-            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             GameOverText[2].SetActive(true);
 
-            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             GameOverText[3].SetActive(true);
-            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             GameOverText[4].SetActive(true);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + PlusTrace " + plusTrace.ToString("F1");
-            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), ignoreTimeScale: true, cancellationToken: token);
 
             while (trace < data.trace)
             {
@@ -111,23 +115,23 @@ public class GameClearManager : MonoBehaviour
                     trace = data.trace;
                 }
                 if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + PlusTrace " + plusTrace.ToString("F1");
-                await UniTask.Delay(TimeSpan.FromSeconds(0.01f * skipValue), cancellationToken: token);
+                await UniTask.Delay(TimeSpan.FromSeconds(0.01f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             }
             trace = data.trace;
             plusTrace = 0;
-            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.5f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + PlusTrace " + plusTrace.ToString("F1");
-            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + PlusTrace " + plusTrace.ToString("F0");
-            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + PlusTrac";
-            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + PlusT";
-            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1") + " + Pl";
-            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(0.1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             if (traceText != null) traceText.text = "Trace : " + trace.ToString("F1");
-            await UniTask.Delay(TimeSpan.FromSeconds(1f * skipValue), cancellationToken: token);
+            await UniTask.Delay(TimeSpan.FromSeconds(1f * skipValue), ignoreTimeScale: true, cancellationToken: token);
             GameOverText[5].SetActive(true);
 
             sequenceEnd = true;

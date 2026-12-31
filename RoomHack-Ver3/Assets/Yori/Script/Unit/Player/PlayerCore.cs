@@ -19,6 +19,9 @@ public class PlayerCore : MonoBehaviour, IDamageable
     ISetPlayerDied setPlayerDied;
 
     [Inject]
+    IGetPlayerDie getPlayerDie;
+
+    [Inject]
     IGetHitPoint getHitPoint;
     [Inject]
     ISetHitPoint setHitPoint;
@@ -55,11 +58,20 @@ public class PlayerCore : MonoBehaviour, IDamageable
     {
         playerStateContoller = new PlayerStateContoller(playerRigidBody, gunData, material, bulletPre,
            getMoveSpeed, gameObject, playerInput, haveGun);
+        if (getPlayerDie != null)
+        {
+            getPlayerDie.PlayerDie += OnPlayerDied;
+        }
     }
 
     public void Update()
     {
         position.PlayerPositionSet(transform);
+    }
+
+    private void OnPlayerDied()
+    {
+        playerStateContoller?.DieChangeState();
     }
 
     public void Die()
@@ -70,12 +82,16 @@ public class PlayerCore : MonoBehaviour, IDamageable
 
     private void OnDestroy()
     {
+        if (getPlayerDie != null)
+        {
+            getPlayerDie.PlayerDie -= OnPlayerDied;
+        }
         playerStateContoller?.Dispose();
     }
 
     public void HitDmg(int dmg, float hitStop)
     {
-        setHitPoint.DamageHitPoint(dmg);
+        setHitPoint?.DamageHitPoint(dmg);
         if (getHitPoint != null)
         {
             NowHitPoint = getHitPoint.NowHitPoint;
@@ -85,7 +101,7 @@ public class PlayerCore : MonoBehaviour, IDamageable
             EffectManager.Instance.ActEffect_Num(dmg, this.transform.position, 1);
         }
 
-        if (getHitPoint != null && getHitPoint.NowHitPoint >= 0)
+        if (getHitPoint != null && getHitPoint.NowHitPoint > 0)
         {
             if (hitDamegeLayer == 1 && SeManager.Instance != null)
             {
@@ -100,12 +116,12 @@ public class PlayerCore : MonoBehaviour, IDamageable
 
     public void HackDmg(int dmg, float hitStop)
     {
-        setHitPoint.DamageHitPoint(dmg);
+        setHitPoint?.DamageHitPoint(dmg);
         if (getHitPoint != null)
         {
             NowHitPoint = getHitPoint.NowHitPoint;
         }
-        if (getHitPoint != null && getHitPoint.NowHitPoint >= 0)
+        if (getHitPoint != null && getHitPoint.NowHitPoint > 0)
         {
             if (hitDamegeLayer == 1 && SeManager.Instance != null)
             {

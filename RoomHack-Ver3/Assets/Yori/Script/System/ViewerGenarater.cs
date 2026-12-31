@@ -16,11 +16,13 @@ public class ViewerGenarater
 
     GameObject viewerObject;
 
-    private const int DefaultHitBufferSize = 32;
     private const float RayAngleEpsilon = 0.00025f;
     private const float MinAngleDiff = 0.00001f;
 
-    private readonly RaycastHit2D[] hackHitBuffer = new RaycastHit2D[DefaultHitBufferSize];
+    // 複数 ViewerGenarater（PlayerViewMesh / ToolEvent_VisionHack 等）間で CanHack を協調管理
+    private static readonly Dictionary<IHackObject, int> hackRefCounts = new Dictionary<IHackObject, int>();
+
+    private readonly List<RaycastHit2D> hackHitList = new List<RaycastHit2D>(64);
     private readonly List<Collider2D> overlapBuffer = new List<Collider2D>(32);
     private readonly List<Vector2> pathPointsBuffer = new List<Vector2>(64);
     private readonly List<float> rayAngles = new List<float>(512);
@@ -34,6 +36,46 @@ public class ViewerGenarater
 
     private readonly List<IHackObject> preViewHackObjects = new List<IHackObject>();
     private readonly List<IHackObject> nowViewHackObjects = new List<IHackObject>();
+
+    private static bool IsAlive(IHackObject obj)
+    {
+        if (obj == null) return false;
+        if (obj is Object unityObj) return unityObj != null;
+        return true;
+    }
+
+    private static void AddHackRef(IHackObject obj)
+    {
+        if (!IsAlive(obj)) return;
+        if (hackRefCounts.TryGetValue(obj, out int count))
+        {
+            hackRefCounts[obj] = count + 1;
+        }
+        else
+        {
+            hackRefCounts[obj] = 1;
+        }
+        obj.CanHack = true;
+    }
+
+    private static void ReleaseHackRef(IHackObject obj)
+    {
+        if (obj == null) return;
+        if (!hackRefCounts.TryGetValue(obj, out int count))
+        {
+            if (IsAlive(obj)) obj.CanHack = false;
+            return;
+        }
+        if (count <= 1)
+        {
+            hackRefCounts.Remove(obj);
+            if (IsAlive(obj)) obj.CanHack = false;
+        }
+        else
+        {
+            hackRefCounts[obj] = count - 1;
+        }
+    }
 
     /// <summary>
     /// 生成する視界のプレハブ、生成するオブジェクト、壁として認識するレイヤー、外周分割数、半径。
@@ -53,7 +95,7 @@ public class ViewerGenarater
         {
             wallLayer = 7;
         }
-        hackContactFilter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+        hackContactFilter = new ContactFilter2D { useTriggers = false };
         wallOverlapFilter = new ContactFilter2D
         {
             useLayerMask = true,
@@ -72,12 +114,9 @@ public class ViewerGenarater
 
     public void ViewDestroy()
     {
-        foreach (var prevHackObj in preViewHackObjects)
+        for (int i = 0; i < preViewHackObjects.Count; i++)
         {
-            if (prevHackObj != null)
-            {
-                prevHackObj.CanHack = false;
-            }
+            ReleaseHackRef(preViewHackObjects[i]);
         }
         preViewHackObjects.Clear();
         nowViewHackObjects.Clear();
@@ -162,7 +201,7 @@ public class ViewerGenarater
             CollectColliderCornerAngles(col, origin, cornerRangeSqr, baseAngleDeg, halfAngleRad, isFullCircle);
         }
 
-        // 3. 角度順にソートして近接重複を除去
+        // 3. 角度順にソートして近接重複（-PI / +PI 継ぎ目含む）を除去
         rayAngles.Sort();
         uniqueAngles.Clear();
         for (int i = 0; i < rayAngles.Count; i++)
@@ -171,6 +210,14 @@ public class ViewerGenarater
             if (uniqueAngles.Count == 0 || a - uniqueAngles[uniqueAngles.Count - 1] > MinAngleDiff)
             {
                 uniqueAngles.Add(a);
+            }
+        }
+        if (isFullCircle && uniqueAngles.Count >= 2)
+        {
+            float seamDiff = (uniqueAngles[0] + Mathf.PI * 2f) - uniqueAngles[uniqueAngles.Count - 1];
+            if (seamDiff <= MinAngleDiff)
+            {
+                uniqueAngles.RemoveAt(uniqueAngles.Count - 1);
             }
         }
 
@@ -200,43 +247,50 @@ public class ViewerGenarater
 
             vertexList.Add(new Vector3(endPoint.x, endPoint.y, 0f));
 
-            int hitCount = Physics2D.Raycast(origin, dir, hackContactFilter, hackHitBuffer, hackRayDist);
+            hackHitList.Clear();
+            int hitCount = Physics2D.Raycast(origin, dir, hackContactFilter, hackHitList, hackRayDist);
             for (int h = 0; h < hitCount; h++)
             {
-                var hackHit = hackHitBuffer[h];
+                var hackHit = hackHitList[h];
                 if (hackHit.collider != null)
                 {
                     if (hackHit.collider.gameObject.layer == wallLayer)
                     {
-                        if (hackHit.collider.TryGetComponent<IHackObject>(out var wallInHackObject))
+                        if (hackHit.collider.TryGetComponent<IHackObject>(out var wallInHackObject) && IsAlive(wallInHackObject))
                         {
                             if (!nowViewHackObjects.Contains(wallInHackObject))
                             {
                                 nowViewHackObjects.Add(wallInHackObject);
-                                wallInHackObject.CanHack = true;
                             }
                         }
                         break;
                     }
-                    if (hackHit.collider.TryGetComponent<IHackObject>(out var hackObject))
+                    if (hackHit.collider.TryGetComponent<IHackObject>(out var hackObject) && IsAlive(hackObject))
                     {
                         if (!nowViewHackObjects.Contains(hackObject))
                         {
                             nowViewHackObjects.Add(hackObject);
-                            hackObject.CanHack = true;
                         }
                     }
                 }
             }
         }
 
-        // 前フレームに見えていて今フレームに見えないオブジェクトの CanHack を解除
+        // 参照カウントを差分更新（他 ViewerGenarater の視界状態を上書きしない）
+        for (int i = 0; i < nowViewHackObjects.Count; i++)
+        {
+            var obj = nowViewHackObjects[i];
+            if (!preViewHackObjects.Contains(obj))
+            {
+                AddHackRef(obj);
+            }
+        }
         for (int i = 0; i < preViewHackObjects.Count; i++)
         {
             var prevHackObj = preViewHackObjects[i];
-            if (prevHackObj != null && !nowViewHackObjects.Contains(prevHackObj))
+            if (!nowViewHackObjects.Contains(prevHackObj))
             {
-                prevHackObj.CanHack = false;
+                ReleaseHackRef(prevHackObj);
             }
         }
         preViewHackObjects.Clear();
@@ -275,6 +329,7 @@ public class ViewerGenarater
         bool isFullCircle)
     {
         Transform tr = col.transform;
+        Vector2 offset = col.offset;
 
         if (col is CompositeCollider2D composite)
         {
@@ -285,7 +340,8 @@ public class ViewerGenarater
                 int count = composite.GetPath(p, pathPointsBuffer);
                 for (int i = 0; i < count; i++)
                 {
-                    Vector3 worldPt = tr.TransformPoint(pathPointsBuffer[i]);
+                    Vector2 localPt = pathPointsBuffer[i] + offset;
+                    Vector3 worldPt = tr.TransformPoint(new Vector3(localPt.x, localPt.y, 0f));
                     TryAddCornerAngle(worldPt, origin, maxDistSqr, baseAngleDeg, halfAngleRad, isFullCircle);
                 }
             }
@@ -299,7 +355,8 @@ public class ViewerGenarater
                 int count = poly.GetPath(p, pathPointsBuffer);
                 for (int i = 0; i < count; i++)
                 {
-                    Vector3 worldPt = tr.TransformPoint(pathPointsBuffer[i]);
+                    Vector2 localPt = pathPointsBuffer[i] + offset;
+                    Vector3 worldPt = tr.TransformPoint(new Vector3(localPt.x, localPt.y, 0f));
                     TryAddCornerAngle(worldPt, origin, maxDistSqr, baseAngleDeg, halfAngleRad, isFullCircle);
                 }
             }
@@ -307,7 +364,6 @@ public class ViewerGenarater
         else if (col is BoxCollider2D box)
         {
             Vector2 half = box.size * 0.5f;
-            Vector2 offset = box.offset;
             TryAddCornerAngle(tr.TransformPoint(new Vector3(offset.x - half.x, offset.y - half.y, 0f)), origin, maxDistSqr, baseAngleDeg, halfAngleRad, isFullCircle);
             TryAddCornerAngle(tr.TransformPoint(new Vector3(offset.x + half.x, offset.y - half.y, 0f)), origin, maxDistSqr, baseAngleDeg, halfAngleRad, isFullCircle);
             TryAddCornerAngle(tr.TransformPoint(new Vector3(offset.x + half.x, offset.y + half.y, 0f)), origin, maxDistSqr, baseAngleDeg, halfAngleRad, isFullCircle);
@@ -319,7 +375,8 @@ public class ViewerGenarater
             int count = edge.GetPoints(pathPointsBuffer);
             for (int i = 0; i < count; i++)
             {
-                Vector3 worldPt = tr.TransformPoint(pathPointsBuffer[i]);
+                Vector2 localPt = pathPointsBuffer[i] + offset;
+                Vector3 worldPt = tr.TransformPoint(new Vector3(localPt.x, localPt.y, 0f));
                 TryAddCornerAngle(worldPt, origin, maxDistSqr, baseAngleDeg, halfAngleRad, isFullCircle);
             }
         }

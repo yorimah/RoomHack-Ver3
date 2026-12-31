@@ -109,8 +109,12 @@ public class ToolManager : MonoBehaviour
                 if (hackObj != null && hackObj.cantHackToolType != null)
                 {
                     int toolIdx = (int)hand;
-                    if (toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count
-                        && !hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[toolIdx].toolType))
+                    bool isValidType = toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count
+                        && !hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[toolIdx].toolType);
+                    // DeadRock / WeponGlitch は EnemyBase のみ対象（Armorust は Door / DetonationObject も可）
+                    bool isEnemyOnlyBlocked = (hand == ToolTag.DeadRock || hand == ToolTag.WeponGlitch)
+                        && currentTarget.GetComponent<EnemyBase>() == null;
+                    if (isValidType && !isEnemyOnlyBlocked)
                     {
                         targetObject = currentTarget;
                         handPlayList[i] = true;
@@ -130,8 +134,11 @@ public class ToolManager : MonoBehaviour
                     // 消費RAM表示
                     ramUIDisp.willUseRam = deckSystem.ReturnToolCost(hand);
 
-                    // 右クリック入力 ゲーム停止中は使用不可
-                    if (Input.GetKeyDown(KeyCode.Mouse1) && GameTimer.Instance != null && GameTimer.Instance.playTime > 0)
+                    // 右クリック入力 ゲーム停止中・ハック時間外は使用不可
+                    if (Input.GetKeyDown(KeyCode.Mouse1)
+                        && GameTimer.Instance != null
+                        && GameTimer.Instance.playTime > 0
+                        && GameTimer.Instance.IsHackTime)
                     {
                         // プレイ可能ならGO
                         if (handCostList[i] && handPlayList[i])
@@ -150,7 +157,7 @@ public class ToolManager : MonoBehaviour
             toolUIController.handPlayList = handPlayList;
         }
         
-        if (!GameTimer.Instance.IsHackTime)
+        if (GameTimer.Instance == null || !GameTimer.Instance.IsHackTime)
         {
             ramUIDisp.willUseRam = 0;
         }

@@ -62,11 +62,19 @@ public class ToolUIController_MouseWheel : ToolUIController
             bool hasCost = i < handCostList.Count && handCostList[i];
             bool canPlay = i < handPlayList.Count && handPlayList[i];
 
+            // 選択中カードの説明文はコスト不足でも表示する
+            if (i == selectIndex && toolTextDemo != null && toolDataBank != null && toolDataBank.toolDataList != null)
+            {
+                int toolIndex = (int)hand.thisTool;
+                if (toolIndex >= 0 && toolIndex < toolDataBank.toolDataList.Count)
+                {
+                    toolTextDemo.inputText = toolDataBank.toolDataList[toolIndex].toolText;
+                }
+            }
+
             // ツールコストが足りるかチェック
             if (!hasCost)
             {
-                //firstHandPos.y = -100;
-                //firstHandPos.x += 100;
                 hand.isBlackOut = true;
             }
             else
@@ -81,13 +89,6 @@ public class ToolUIController_MouseWheel : ToolUIController
                 {
                     firstHandPos.x -= 100;
                     hand.toScale = handUIScale * 1.2f;
-                    //hand.isTextDisp = true;
-
-                    int toolIndex = (int)hand.thisTool;
-                    if (toolTextDemo != null && toolDataBank != null && toolIndex >= 0 && toolIndex < toolDataBank.toolDataList.Count)
-                    {
-                        toolTextDemo.inputText = toolDataBank.toolDataList[toolIndex].toolText;
-                    }
                 }
             }
 
