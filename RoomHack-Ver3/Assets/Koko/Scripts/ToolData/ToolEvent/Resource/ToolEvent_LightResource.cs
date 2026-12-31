@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_LightResource : ToolEventBase, IToolEvent_ToolManager
 {
@@ -22,8 +22,11 @@ public class ToolEvent_LightResource : ToolEventBase, IToolEvent_ToolManager
     protected override void Execute()
     {
         // ２どろー
-        toolManager.DeckDraw();
-        toolManager.DeckDraw();
+        if (toolManager != null)
+        {
+            toolManager.DeckDraw();
+            toolManager.DeckDraw();
+        }
         EventEnd();
     }
 

@@ -20,6 +20,7 @@ public class MissileShotState : IEnemyState
     private PlayerCheck playerCheck;
 
     float missileCoolTime = 5;
+    private float coolDownRemaining = 0f;
 
     Missile.Factory missileFactory;
 
@@ -33,14 +34,24 @@ public class MissileShotState : IEnemyState
         // プレイヤー情報初期化
         playerCheck = enemy.playerCheck;
     }
+
+    public void TickCooldown(float dt)
+    {
+        if (coolDownRemaining > 0f)
+        {
+            coolDownRemaining = Mathf.Max(0f, coolDownRemaining - dt);
+        }
+    }
+
     public void Enter()
     {
-        shotSection = ShotSection.aim;
+        shotSection = coolDownRemaining > 0f ? ShotSection.shotInterval : ShotSection.aim;
         timer = 0;
     }
 
     public void Execute()
     {
+        float dt = GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime;
         //プレイヤー方向に向く
         playerCheck.RotationFoward(enemy.transform, enemy.PlayerPosition);
         //発射レートを設定しその後、発射秒数を決定する。
@@ -55,7 +66,7 @@ public class MissileShotState : IEnemyState
                 else
                 {
                     EnemyRigidBody2D.linearVelocity = Vector2.zero;
-                    timer += GameTimer.Instance.GetScaledDeltaTime();
+                    timer += dt;
                 }
                 break;
             case ShotSection.shot:
@@ -67,21 +78,22 @@ public class MissileShotState : IEnemyState
                 {
                     // 射撃
                     MissileShot();
+                    coolDownRemaining = missileCoolTime;
 
                     shotSection++;
                 }
                 break;
             case ShotSection.shotInterval:
-                timer += GameTimer.Instance.GetScaledDeltaTime();
-                // プレイヤーが射線上にいたら射撃へ
-                // いなかったら移動へ
+                TickCooldown(dt);
+                // プレイヤーが射線上にいたらクールタイム後に射撃へ
+                // いなかったら移動へ（クールタイムは裏で継続）
                 if (!playerCheck.PlayerRayHitCheack(enemy.transform, enemy.GetObstacleMask(), enemy.PlayerPosition))
                 {
                     enemy.ChangeState(EnemyStateType.Move);
                 }
                 else
                 {
-                    if (missileCoolTime <= timer)
+                    if (coolDownRemaining <= 0f)
                     {
                         timer = 0;
                         shotSection = ShotSection.aim;
@@ -94,6 +106,10 @@ public class MissileShotState : IEnemyState
     }
     public void MissileShot()
     {
+        if (missileFactory == null)
+        {
+            return;
+        }
         Vector2 shotDirection = Quaternion.Euler(0, 0, enemy.transform.eulerAngles.z) * Vector3.up;
 
         missileFactory.Create(0.1f, shotDirection, enemy.getIPosition, enemy.transform.position);

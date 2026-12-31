@@ -53,18 +53,22 @@ public class FadeManager : MonoBehaviour
 		DontDestroyOnLoad(this.gameObject);
 	}
 
+	/// <summary>フェードアウト完了後に暗転を維持するかどうか</summary>
+	private bool holdFade = false;
+
 	public void OnGUI()
 	{
 		// Fade .
-		if (this.isFading) {
-			//色と透明度を更新して白テクスチャを描画 .
-			this.fadeColor.a = this.fadeAlpha;
-			GUI.color = this.fadeColor;
+		if (this.isFading || this.holdFade) {
+			//色と透明度を更新して白テクスチャを描画（fadeColor 本体は書き換えない）
+			Color drawColor = this.fadeColor;
+			drawColor.a = this.fadeAlpha;
+			GUI.color = drawColor;
 			GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
 		}
 
 		if (this.DebugMode) {
-			if (!this.isFading) {
+			if (!this.isFading && !this.holdFade) {
 				//Scene一覧を作成 .
 				//(UnityEditor名前空間を使わないと自動取得できなかったので決めうちで作成) .
 				List<string> scenes = new List<string>();
@@ -105,6 +109,10 @@ public class FadeManager : MonoBehaviour
 
 	public void LoadScene(string scene, float interval)
 	{
+		if (string.IsNullOrEmpty(scene)) {
+			Debug.LogError("FadeManager.LoadScene: scene name is null or empty.");
+			return;
+		}
 		if (activeFadeCoroutine != null) StopCoroutine(activeFadeCoroutine);
 		activeFadeCoroutine = StartCoroutine(TransScene(scene, interval));
 	}
@@ -125,6 +133,18 @@ public class FadeManager : MonoBehaviour
 	// フェード中かチェック
 	public bool IsFading() { return isFading; }
 
+	private IEnumerator AnimateAlpha(float fromAlpha, float toAlpha, float interval)
+	{
+		if (interval > 0f) {
+			float time = 0f;
+			while (time <= interval) {
+				this.fadeAlpha = Mathf.Lerp(fromAlpha, toAlpha, time / interval);
+				time += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+				yield return null;
+			}
+		}
+		this.fadeAlpha = toAlpha;
+	}
 
 	/// <summary>
 	/// シーン遷移用コルーチン .
@@ -133,31 +153,26 @@ public class FadeManager : MonoBehaviour
 	/// <param name='interval'>暗転にかかる時間(秒)</param>
 	private IEnumerator TransScene (string scene, float interval)
 	{
-		//だんだん暗く .
+		this.holdFade = false;
 		this.isFading = true;
-		if (interval > 0f) {
-			float time = 0;
-			while (time <= interval) {
-				this.fadeAlpha = Mathf.Lerp (0f, 1f, time / interval);
-				time += Time.unscaledDeltaTime;
-				yield return null;
-			}
-		}
-		this.fadeAlpha = 1f;
+
+		//だんだん暗く（現在の透明度から遷移）
+		yield return AnimateAlpha(this.fadeAlpha, 1f, interval);
 
 		//シーン切替 .
-		SceneManager.LoadScene (scene);
+		try {
+			SceneManager.LoadScene (scene);
+		}
+		catch (Exception e) {
+			Debug.LogError("FadeManager.TransScene failed: " + e.Message);
+			this.fadeAlpha = 0f;
+			this.isFading = false;
+			this.activeFadeCoroutine = null;
+			yield break;
+		}
 
 		//だんだん明るく .
-		if (interval > 0f) {
-			float time = 0;
-			while (time <= interval) {
-				this.fadeAlpha = Mathf.Lerp (1f, 0f, time / interval);
-				time += Time.unscaledDeltaTime;
-				yield return null;
-			}
-		}
-		this.fadeAlpha = 0f;
+		yield return AnimateAlpha(1f, 0f, interval);
 
 		this.isFading = false;
 		this.activeFadeCoroutine = null;
@@ -167,17 +182,10 @@ public class FadeManager : MonoBehaviour
 	/// <param name='interval'>暗転にかかる時間(秒)</param>
 	private IEnumerator FadeOutOnly(float interval)
 	{
+		this.holdFade = false;
 		this.isFading = true;
-		if (interval > 0f) {
-			float time = 0;
-			while (time <= interval)
-			{
-				this.fadeAlpha = Mathf.Lerp(0f, 1f, time / interval);
-				time += Time.unscaledDeltaTime;
-				yield return null;
-			}
-		}
-		this.fadeAlpha = 1.0f;
+		yield return AnimateAlpha(this.fadeAlpha, 1f, interval);
+		this.holdFade = true;
 		this.isFading = false;
 		this.activeFadeCoroutine = null;
 	}
@@ -186,17 +194,10 @@ public class FadeManager : MonoBehaviour
 	/// <param name='interval'>復帰にかかる時間(秒)</param>
 	private IEnumerator FadeInOnly(float interval)
 	{
+		this.holdFade = false;
 		this.isFading = true;
-		if (interval > 0f) {
-			float time = 0;
-			while (time <= interval)
-			{
-				this.fadeAlpha = Mathf.Lerp(1f, 0f, time / interval);
-				time += Time.unscaledDeltaTime;
-				yield return null;
-			}
-		}
-		this.fadeAlpha = 0.0f;
+		float startAlpha = this.fadeAlpha > 0f ? this.fadeAlpha : 1f;
+		yield return AnimateAlpha(startAlpha, 0f, interval);
 		this.isFading = false;
 		this.activeFadeCoroutine = null;
 	}

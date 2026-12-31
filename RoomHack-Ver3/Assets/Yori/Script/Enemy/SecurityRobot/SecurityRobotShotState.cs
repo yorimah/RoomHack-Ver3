@@ -41,21 +41,30 @@ public class SecurityRobotShotState : IEnemyState
         securityRobotMoveType = SecurityRobotMoveType.Straight;
         currentState = moveTypeState[securityRobotMoveType];
     }
-    float initMoveSpeed;
+    private float moveChangeCooldown = 0.5f;
+    private float moveChangeTimer = 0f;
     public void Enter()
     {
-        initMoveSpeed = enemy.moveSpeed;
-        enemy.moveSpeed /= 2;
         shotSection = ShotSection.aim;
         timer = 0f;
+        moveChangeTimer = 0f;
         currentState?.Enter();
     }
 
     public void Execute()
     {
+        float dt = GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime;
+        if (moveChangeTimer > 0f)
+        {
+            moveChangeTimer -= dt;
+        }
         MoveChange();
 
         currentState?.Execute();
+        if (enemy.rigidbody != null)
+        {
+            enemy.rigidbody.linearVelocity *= 0.5f;
+        }
         // プレイヤー方向に向く
         playerCheck.RotationFoward(enemy.transform, enemy.PlayerPosition);
         // 発射レートを設定しその後、発射秒数を決定する。
@@ -69,7 +78,7 @@ public class SecurityRobotShotState : IEnemyState
                 }
                 else
                 {
-                    timer += GameTimer.Instance.GetScaledDeltaTime();
+                    timer += dt;
                 }
                 break;
             case ShotSection.shot:
@@ -116,7 +125,7 @@ public class SecurityRobotShotState : IEnemyState
                 }
                 else
                 {
-                    timer += GameTimer.Instance.GetScaledDeltaTime();
+                    timer += dt;
                 }
                 break;
             default:
@@ -127,14 +136,18 @@ public class SecurityRobotShotState : IEnemyState
     public void Exit()
     {
         currentState?.Exit();
-        enemy.moveSpeed = initMoveSpeed;
     }
 
     public void MoveChange()
     {
+        if (moveChangeTimer > 0f)
+        {
+            return;
+        }
         if (enemy.rigidbody != null && enemy.rigidbody.linearVelocity.sqrMagnitude > 0.0001f
             && Physics2D.Raycast(enemy.transform.position, enemy.rigidbody.linearVelocity.normalized, 1, enemy.GetObstacleMask()))
         {
+            moveChangeTimer = moveChangeCooldown;
             MoveTypeChange(InversionEnum());
         }
     }

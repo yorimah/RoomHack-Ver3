@@ -6,6 +6,7 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -55,7 +56,10 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
         }
 
         EventAdd(hackTargetObject);
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        if (EffectManager.Instance != null)
+        {
+            effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        }
         timer = setTime;
     }
 
@@ -72,7 +76,10 @@ public class ToolEvent_WeponGlitch : ToolEventBase, IToolEvent_Target, IToolEven
         Tracking(hackTargetObject);
 
         // 終了設定
-        timer -= GameTimer.Instance.GetScaledDeltaTime();
+        if (GameTimer.Instance != null)
+        {
+            timer -= GameTimer.Instance.GetScaledDeltaTime();
+        }
         if (timer <= 0 || targetData.isDead)
         {
             EventEnd();

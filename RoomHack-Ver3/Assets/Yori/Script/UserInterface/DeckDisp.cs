@@ -33,17 +33,16 @@ public class DeckDisp : MonoBehaviour
     public List<ToolTag> IntToDeck(List<int> _list)
     {
         List<ToolTag> toolDeckList = new List<ToolTag>();
-        if (_list == null || toolDataBank == null || toolDataBank.toolDataList == null)
+        if (_list == null || toolDataBank == null)
         {
             return toolDeckList;
         }
 
         for (int i = 0; i < _list.Count; i++)
         {
-            int idx = _list[i];
-            if (idx >= 0 && idx < toolDataBank.toolDataList.Count)
+            if (toolDataBank.TryGetToolDataByInt(_list[i], out var data))
             {
-                toolDeckList.Add(toolDataBank.toolDataList[idx].toolTag);
+                toolDeckList.Add(data.toolTag);
             }
         }
 

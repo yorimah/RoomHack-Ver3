@@ -73,7 +73,7 @@ public class RelicBuyButton : WindowSystem
             if (relicExplainWindow != null)
             {
                 relicExplainWindow.SetRelicButton(relicData, setMoneyNum, setRelicList, addWindowList);
-                InitWindow(relicWindowObj.GetComponent<RectTransform>());
+                relicExplainWindow.InitWindow(relicWindowObj.GetComponent<RectTransform>());
                 _ = relicExplainWindow.Open();
             }
         }

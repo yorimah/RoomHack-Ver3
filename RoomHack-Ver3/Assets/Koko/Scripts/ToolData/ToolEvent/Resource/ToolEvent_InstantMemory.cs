@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_InstantMemory : ToolEventBase, IToolEvent_ToolManager
 {
@@ -24,7 +24,10 @@ public class ToolEvent_InstantMemory : ToolEventBase, IToolEvent_ToolManager
 
     protected override void Execute()
     {
-        toolManager.ChangeRam(AddRam);
+        if (toolManager != null)
+        {
+            toolManager.ChangeRam(AddRam);
+        }
         EventEnd();
     }
 

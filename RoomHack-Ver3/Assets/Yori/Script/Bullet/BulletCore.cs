@@ -16,6 +16,7 @@ public class BulletCore : MonoBehaviour, IDamageable
 
     private Vector2 initVel;
     [SerializeField] private float lifeTime = 10f;
+    private float elapsedLifeTime = 0f;
     private bool isHit = false;
 
     public void Start()
@@ -30,7 +31,6 @@ public class BulletCore : MonoBehaviour, IDamageable
         {
             SeManager.Instance.Play("9mm");
         }
-        Destroy(gameObject, lifeTime);
     }
 
     public void Die()
@@ -40,12 +40,19 @@ public class BulletCore : MonoBehaviour, IDamageable
     
     private void FixedUpdate()
     {
-        if (rb == null || GameTimer.Instance == null)
+        float timeScale = GameTimer.Instance != null ? GameTimer.Instance.GetCustomTimeScale() : 1f;
+        elapsedLifeTime += Time.fixedDeltaTime * timeScale;
+        if (elapsedLifeTime >= lifeTime)
+        {
+            Die();
+            return;
+        }
+        if (rb == null)
         {
             return;
         }
-        // タイムスケールが1より大きいならそのままの速度、小さいならGameTimer.Instance.customTimeScale分遅くなる
-        rb.linearVelocity = GameTimer.Instance.IsHackTime ? initVel * GameTimer.Instance.GetCustomTimeScale() : initVel;
+        // GameTimer のカスタムタイムスケール・playTime に完全連動
+        rb.linearVelocity = initVel * timeScale;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)

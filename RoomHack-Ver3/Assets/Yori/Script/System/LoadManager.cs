@@ -8,12 +8,18 @@ public class LoadManager : MonoBehaviour
     IGetPlayerDie onDead;
 
     private System.Action onPlayerDie;
+    private bool isLoading = false;
 
     public void Start()
     {
         if (onDead != null)
         {
-            onPlayerDie = () => { SceneManager.LoadScene("GameOverDemoScene"); };
+            onPlayerDie = () =>
+            {
+                if (isLoading) return;
+                isLoading = true;
+                SceneManager.LoadScene("GameOverDemoScene");
+            };
             onDead.PlayerDie += onPlayerDie;
         }
     }

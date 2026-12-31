@@ -30,9 +30,14 @@ public class MoneyView : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (money != getMoneyNum.GetMoneyNum())
+        if (getMoneyNum == null || moneyText == null)
         {
-            money = getMoneyNum.GetMoneyNum();
+            return;
+        }
+        int currentMoney = getMoneyNum.GetMoneyNum();
+        if (money != currentMoney)
+        {
+            money = currentMoney;
             moneyText.text = "Money : " + money;
         }
     }

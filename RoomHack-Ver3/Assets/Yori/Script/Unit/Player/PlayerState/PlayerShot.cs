@@ -37,8 +37,8 @@ public class PlayerShot
     int[] triangles;
 
     IGetGunData getGunData;
-    public PlayerShot(IGetGunData _getGunData, Material _shotRanageMaterial, GameObject _bulletPre,
-        GameObject _player, IPlayerInput _playerInput, IHaveGun _haveGun)
+    public PlayerShot(IGetGunData _getGunData, Material _shotRanageMaterial, GameObject _player,
+        GameObject _bulletPre, IPlayerInput _playerInput, IHaveGun _haveGun)
     {
         player = _player;
         playerInput = _playerInput;
@@ -125,8 +125,16 @@ public class PlayerShot
         // 撃つ向きとブレのメッシュ表示
         ShotRangeView();
 
+        if (gunData == null)
+        {
+            return;
+        }
+
         diffusionRate = Mathf.Clamp(diffusionRate, gunData.MinDiffusionRate, gunData.MaxDiffusionRate);
-        diffusionRate -= diffusionRate * GameTimer.Instance.GetScaledDeltaTime();
+        if (GameTimer.Instance != null)
+        {
+            diffusionRate -= diffusionRate * Mathf.Clamp01(GameTimer.Instance.GetScaledDeltaTime());
+        }
 
         if (playerInput.GetOnReload() && shotSection != ShotSection.Reload && haveGun.BulletNow < haveGun.BulletMax)
         {
@@ -220,6 +228,10 @@ public class PlayerShot
 
     private void PlayerRotation()
     {
+        if (Camera.main == null)
+        {
+            return;
+        }
         Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         Vector3 direction = mousePosition - player.transform.position;
 

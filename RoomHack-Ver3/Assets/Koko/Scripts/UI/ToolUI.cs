@@ -119,10 +119,8 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             isNameCostDisp = true;
             if (!lastWasFront || lastDisplayedTool != thisTool)
             {
-                int toolIdx = (int)thisTool;
-                if (toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count)
+                if (toolDataBank.TryGetToolData(thisTool, out var data))
                 {
-                    var data = toolDataBank.toolDataList[toolIdx];
                     int frameIdx = (int)data.toolType;
                     if (flameImage != null && frameIdx >= 0 && frameIdx < toolFlameList.Count)
                     {
@@ -141,10 +139,9 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             isNameCostDisp = false;
             if (lastWasFront || lastDisplayedTool == (ToolTag)(-1))
             {
-                int noneIdx = (int)ToolTag.none;
-                if (flameImage != null && noneIdx >= 0 && noneIdx < toolDataBank.toolDataList.Count)
+                if (flameImage != null && toolDataBank.TryGetToolData(ToolTag.none, out var noneData))
                 {
-                    int frameIdx = (int)toolDataBank.toolDataList[noneIdx].toolType;
+                    int frameIdx = (int)noneData.toolType;
                     if (frameIdx >= 0 && frameIdx < toolFlameList.Count)
                     {
                         flameImage.sprite = toolFlameList[frameIdx];
@@ -161,10 +158,9 @@ public class ToolUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (isTextDisp)
         {
             effectText.gameObject.SetActive(true);
-            int toolIdx = (int)thisTool;
-            if (toolDataBank != null && toolDataBank.toolDataList != null && toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count)
+            if (toolDataBank != null && toolDataBank.TryGetToolData(thisTool, out var data))
             {
-                effectText.inputText = toolDataBank.toolDataList[toolIdx].toolText;
+                effectText.inputText = data.toolText;
             }
         }
         else

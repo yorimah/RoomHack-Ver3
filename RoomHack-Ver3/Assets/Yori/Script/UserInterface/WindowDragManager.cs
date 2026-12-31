@@ -79,8 +79,11 @@ public class WindowDragManager : MonoBehaviour
     {
         foreach (var r in results)
         {
-            if (r.gameObject != null && r.gameObject.GetComponentInParent<UnityEngine.UI.Button>() != null)
+            if (r.gameObject == null) continue;
+            if (r.gameObject.GetComponentInParent<UnityEngine.UI.Button>() != null)
                 return true;
+            if (r.gameObject.TryGetComponent<ICanDrag>(out _) || r.gameObject.TryGetComponent<IDragScaler>(out _))
+                return false;
         }
         return false;
     }
@@ -217,7 +220,10 @@ public class WindowListHolder : ISetWindowList, IGetWindowList
 
     public void AddWindowList(WindowMove window)
     {
-        WindowMoveList.Add(window);
+        if (window != null && !WindowMoveList.Contains(window))
+        {
+            WindowMoveList.Add(window);
+        }
     }
     public void RemoveWindowList(WindowMove window)
     {

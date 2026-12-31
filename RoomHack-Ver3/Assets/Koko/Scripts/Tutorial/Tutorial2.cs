@@ -18,6 +18,7 @@ public class Tutorial2 : MonoBehaviour
     float timer = 0;
 
     bool isFloorStart = false;
+    bool isLoading = false;
 
     [SerializeField]
     CameraPositionController camPosCon;
@@ -28,6 +29,8 @@ public class Tutorial2 : MonoBehaviour
 
     private void Update()
     {
+        if (GameTimer.Instance == null) return;
+
         // ゲーム起動チェック
         if (GameTimer.Instance.playTime == 1)
         {
@@ -49,7 +52,12 @@ public class Tutorial2 : MonoBehaviour
             GameTimer.Instance.playTime = 1;
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape)) SceneManager.LoadScene("Tutorial0-3_saveedit");
+        if (!isLoading && Input.GetKeyDown(KeyCode.Escape))
+        {
+            isLoading = true;
+            SceneManager.LoadScene("Tutorial0-3_saveedit");
+            return;
+        }
 
         switch (index)
         {
@@ -193,7 +201,7 @@ public class Tutorial2 : MonoBehaviour
                 }
 
                 // 説明開始条件
-                if (ToolManager.Instance.GetHandData().Count <= 2) isExplain = true;
+                if (ToolManager.Instance != null && ToolManager.Instance.GetHandData().Count <= 2) isExplain = true;
 
                 // 説明終了条件
                 if (timer > 1 && Input.anyKeyDown)
@@ -250,12 +258,16 @@ public class Tutorial2 : MonoBehaviour
                 bool isClear = true;
                 for (int i = 0; i < enemies.Count; i++)
                 {
-                    if (!enemies[i].isDead) isClear = false;
+                    if (enemies[i] != null && !enemies[i].isDead) isClear = false;
                 }
 
                 if (isClear) timer += Time.deltaTime;
 
-                if (timer > 1.8f) SceneManager.LoadScene("Tutorial0-3_saveedit");
+                if (!isLoading && timer > 1.8f)
+                {
+                    isLoading = true;
+                    SceneManager.LoadScene("Tutorial0-3_saveedit");
+                }
 
                 break;
         }

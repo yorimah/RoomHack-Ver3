@@ -141,7 +141,7 @@ public class SeManager : MonoBehaviour
 		/// <param name="pitch">再生ピッチ</param>
 		public void Play (string seName, float volume, float pitch)
 		{
-				if (!this.AudioClipDict.ContainsKey (seName)) {
+				if (this.AudioClipDict == null || !this.AudioClipDict.ContainsKey (seName)) {
 						Debug.LogError (string.Format ("SE名[{0}]が見つかりません。", seName));  
 						return;
 				}
@@ -150,8 +150,15 @@ public class SeManager : MonoBehaviour
 				if (volume > 1)
 						volume = 1;
 
-				//空いているAudioSourceを探す
-				AudioSource source = this.AudioSources.FirstOrDefault (s => !s.isPlaying);
+				//空いているAudioSourceを探す（LINQアロケーション回避）
+				AudioSource source = null;
+				for (int i = 0; i < this.AudioSources.Count; i++) {
+						AudioSource candidate = this.AudioSources [i];
+						if (candidate != null && !candidate.isPlaying) {
+								source = candidate;
+								break;
+						}
+				}
 				if (source == null) {
 						if (this.AudioSources.Count >= this.MaxAudioSources) {
 								Debug.LogWarning ("最大同時再生数を超えました。");
@@ -175,8 +182,11 @@ public class SeManager : MonoBehaviour
 		/// </summary>
 		public void StopImmediately ()
 		{
+				if (this.AudioSources == null) return;
 				foreach (var source in this.AudioSources) {
-						source.Stop ();
+						if (source != null) {
+								source.Stop ();
+						}
 				}
 		}
 
@@ -185,6 +195,7 @@ public class SeManager : MonoBehaviour
 		/// </summary>
 		public void StopImmediately (string seName)
 		{
+				if (this.AudioSources == null) return;
 				foreach (var source in this.AudioSources) {
 						if (source != null && source.clip != null && source.clip.name == seName) {
 								source.Stop ();

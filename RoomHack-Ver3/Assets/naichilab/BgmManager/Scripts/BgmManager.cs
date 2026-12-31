@@ -180,7 +180,7 @@ public class BgmManager : MonoBehaviour
 		/// <param name="bgmName">BGM名</param>
 		public void Play (string bgmName)
 		{
-				if (!this.AudioClipDict.ContainsKey (bgmName)) {
+				if (this.AudioClipDict == null || !this.AudioClipDict.ContainsKey (bgmName)) {
 						Debug.LogError (string.Format ("BGM名[{0}]が見つかりません。", bgmName));  
 						return;
 				}
@@ -225,8 +225,13 @@ public class BgmManager : MonoBehaviour
 		{
 				this.stopFadeIn ();
 				this.stopFadeOut ();
-				foreach (AudioSource s in this.AudioSources) {
-						s.Stop ();
+				if (this.AudioSources != null) {
+						foreach (AudioSource s in this.AudioSources) {
+								if (s != null) {
+										s.Stop ();
+										s.volume = 0f;
+								}
+						}
 				}
 				this.CurrentAudioSource = null;
 		}

@@ -35,10 +35,9 @@ public class ToolEvent_HotReload : ToolEventBase, IToolEvent_ToolManager
             int index = -1;
             for (int i = 0; i < handData.Count; i++)
             {
-                int toolIdx = (int)handData[i];
-                if (toolIdx >= 0 && toolIdx < toolManager.toolDataBank.toolDataList.Count)
+                if (toolManager.toolDataBank.TryGetToolData(handData[i], out var toolData))
                 {
-                    int nowCost = toolManager.toolDataBank.toolDataList[toolIdx].toolCost;
+                    int nowCost = toolData.toolCost;
                     if (nowCost < lowestCost)
                     {
                         lowestCost = nowCost;

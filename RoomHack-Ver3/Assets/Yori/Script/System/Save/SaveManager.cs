@@ -40,6 +40,14 @@ public class SaveManager
         catch (System.Exception e)
         {
             Debug.LogError("セーブに失敗しました: " + e.Message);
+            try
+            {
+                string tempPath = SaveFilePath + ".tmp";
+                if (File.Exists(tempPath)) File.Delete(tempPath);
+            }
+            catch (System.Exception)
+            {
+            }
         }
     }
 
@@ -112,6 +120,11 @@ public class SaveManager
             if (File.Exists(SaveFilePath))
             {
                 File.Delete(SaveFilePath);
+            }
+            string tempPath = SaveFilePath + ".tmp";
+            if (File.Exists(tempPath))
+            {
+                File.Delete(tempPath);
             }
         }
         catch (System.Exception e)

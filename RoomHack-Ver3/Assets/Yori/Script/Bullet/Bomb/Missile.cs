@@ -145,6 +145,10 @@ public class Missile : BombCore, IDamageable
     // 追尾中
     private void OnCollisionEnter2D(Collision2D collision)
     {
+        if (isExploded || isFire)
+        {
+            return;
+        }
         if (collision.gameObject.TryGetComponent<IDamageable>(out var damage))
         {
             // 撃ったやつの種類以外に当たって爆発
@@ -193,7 +197,8 @@ public class Missile : BombCore, IDamageable
         Vector2 blendedDir = blended.sqrMagnitude > 0.0001f ? blended.normalized : currentDir;
 
         // 速度を更新
-        rb.linearVelocity = blendedDir * missileSpeed * boost * GameTimer.Instance.GetCustomTimeScale();
+        float timeScale = GameTimer.Instance != null ? GameTimer.Instance.GetCustomTimeScale() : 1f;
+        rb.linearVelocity = blendedDir * missileSpeed * boost * timeScale;
 
         // 回転を進行方向に合わせる
         float angle = Mathf.Atan2(blendedDir.y, blendedDir.x) * Mathf.Rad2Deg - 90f;
@@ -202,18 +207,46 @@ public class Missile : BombCore, IDamageable
     }
     public void Die()
     {
-        //effect.SetActive(false);
+        if (isExploded)
+        {
+            return;
+        }
+        isExploded = true;
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.StopImmediately("MissleMove");
+        }
+        if (effect != null)
+        {
+            effect.SetActive(false);
+            effect = null;
+        }
         Destroy(gameObject);
-        Destroy(meshObject, 0.5f);
     }
     public void Explosion()
     {
-        rb.linearVelocity = Vector2.zero;
+        if (isExploded)
+        {
+            return;
+        }
+        isExploded = true;
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.StopImmediately("MissleMove");
+        }
+        if (spriteRen != null) spriteRen.enabled = false;
+        if (TryGetComponent<Collider2D>(out var col)) col.enabled = false;
+        if (rb != null) rb.linearVelocity = Vector2.zero;
         colorAlpha = 0;
-        Bomb();
+        Bomb(() =>
+        {
+            if (meshObject != null) Destroy(meshObject);
+            Destroy(gameObject);
+        });
     }
     public void HitDmg(int dmg, float hitStop)
     {
+        if (isExploded) return;
         NowHitPoint -= dmg;
         if (NowHitPoint <= 0)
         {
@@ -221,16 +254,20 @@ public class Missile : BombCore, IDamageable
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 
     public void HackDmg(int dmg, float hitStop)
     {
+        if (isExploded) return;
         NowHitPoint -= dmg;
         if (NowHitPoint <= 0)
         {
@@ -238,11 +275,14 @@ public class Missile : BombCore, IDamageable
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
     public class Factory : PlaceholderFactory<float, Vector2, IPosition, Vector2, Missile>

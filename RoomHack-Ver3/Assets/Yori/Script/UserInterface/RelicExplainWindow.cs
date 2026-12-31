@@ -88,7 +88,10 @@ public class RelicExplainWindow : WindowSystem
     protected override void OnOpened()
     {
         base.OnOpened();
-        RunningText();
+        if (!textStarted)
+        {
+            RunningText();
+        }
     }
     public void TextUpdateInit()
     {

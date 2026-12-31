@@ -41,7 +41,7 @@ public class WindowMove : MonoBehaviour, ICanDrag
         rectTransform = GetComponent<RectTransform>();
         parentCanvas = GetComponentInParent<Canvas>();
         //boxCollider = GetComponent<BoxCollider2D>();
-        Hierarchy = transform.GetSiblingIndex();
+        Hierarchy = (target != null ? target : transform).GetSiblingIndex();
     }
     public void ClickInit(int hierarchy)
     {
@@ -66,7 +66,7 @@ public class WindowMove : MonoBehaviour, ICanDrag
 
     public void HierarchySet()
     {
-        Hierarchy = transform.GetSiblingIndex();
+        Hierarchy = (target != null ? target : transform).GetSiblingIndex();
     }
     void Update()
     {

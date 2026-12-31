@@ -6,7 +6,7 @@ public class PlayerGlobalState : IPlayerState
     private PlayerShot playerShot;
     PlayerStateContoller playerStateContoller;
     public PlayerGlobalState(IGetGunData gunData, Material material, IPlayerInput playerInput,
-        GameObject bulletPre, GameObject player, IHaveGun haveGun, PlayerStateContoller _playerStateContoller)
+        GameObject player, GameObject bulletPre, IHaveGun haveGun, PlayerStateContoller _playerStateContoller)
     {
         playerShot = new PlayerShot(gunData, material, player, bulletPre, playerInput, haveGun);
         playerStateContoller = _playerStateContoller;

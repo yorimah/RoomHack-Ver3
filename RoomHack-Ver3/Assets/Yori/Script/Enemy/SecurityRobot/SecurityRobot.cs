@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 public class SecurityRobot : EnemyBase
 {
@@ -21,5 +21,14 @@ public class SecurityRobot : EnemyBase
 
         cantHackToolType = new List<ToolType> { };
         nowHackEvent = new List<ToolEventBase>();
+    }
+
+    protected override void OnDestroy()
+    {
+        if (states != null && states.TryGetValue(EnemyStateType.Idle, out var idleState))
+        {
+            (idleState as SecurityRobotIdleState)?.Dispose();
+        }
+        base.OnDestroy();
     }
 }

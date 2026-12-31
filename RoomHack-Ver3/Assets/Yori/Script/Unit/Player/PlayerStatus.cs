@@ -396,7 +396,10 @@ public class PlayerStatus : IGetMoveSpeed, IUseableRam, IDeckList, IPosition,
 
     public void AddSpecialAction(SpecialAction addAction)
     {
-        specialActionList.Add(addAction);
+        if (!specialActionList.Contains(addAction))
+        {
+            specialActionList.Add(addAction);
+        }
     }
 
     public int GetMoneyNum()

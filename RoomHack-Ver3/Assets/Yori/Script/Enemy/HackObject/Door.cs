@@ -67,34 +67,27 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
         armorInt = armorSerialze;
     }
 
+    private bool? lastCanHack = null;
+    private readonly List<Collider2D> overlapBuffer = new List<Collider2D>(8);
+    private ContactFilter2D enemyFilter;
+
     // Update is called once per frame
     void Update()
     {
         if (NowHitPoint > 0 && !isDead)
         {
-            float halhAngle = viewerAngle * 0.5f;
-
-            for (int i = 0; i <= segment; i++)
+            enemyFilter.useLayerMask = true;
+            enemyFilter.layerMask = targetLayerMask;
+            enemyFilter.useTriggers = Physics2D.queriesHitTriggers;
+            overlapBuffer.Clear();
+            int hitCount = Physics2D.OverlapCircle(transform.position, viewDistance, enemyFilter, overlapBuffer);
+            isHit = false;
+            for (int i = 0; i < hitCount; i++)
             {
-                float diffusionAngle = -halhAngle + (viewerAngle / segment) * i;
-
-                Quaternion rot = Quaternion.AngleAxis(diffusionAngle, Vector3.forward);
-                Vector3 dir = rot * Vector2.one;
-
-                RaycastHit2D wallHit = Physics2D.Raycast(gameObject.transform.position, dir,
-                    viewDistance, targetLayerMask);
-                if (wallHit.collider != null)
+                if (overlapBuffer[i] != null && overlapBuffer[i].TryGetComponent<EnemyBase>(out _))
                 {
-                    if (wallHit.collider.TryGetComponent<EnemyBase>(out var _))
-                    {
-                        isHit = true;
-                        break;
-                    }
-
-                }
-                if (i == segment)
-                {
-                    isHit = false;
+                    isHit = true;
+                    break;
                 }
             }
             // 何かしらあたってたら
@@ -108,18 +101,16 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
             }
         }
 
-        if (CanHack)
+        if (lastCanHack != CanHack)
         {
+            lastCanHack = CanHack;
+            string layerName = CanHack ? "playerView" : "Default";
             foreach (var spriteRenderer in spriteRendererList)
             {
-                spriteRenderer.sortingLayerName = "playerView";
-            }
-        }
-        else
-        {
-            foreach (var spriteRenderer in spriteRendererList)
-            {
-                spriteRenderer.sortingLayerName = "Default";
+                if (spriteRenderer != null)
+                {
+                    spriteRenderer.sortingLayerName = layerName;
+                }
             }
         }
     }
@@ -129,33 +120,42 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
     Vector2 leftClamp = new Vector2(-0.75f, -0.25f);
     public void OpenDoor(int moveSpeed)
     {
-        boxCollider.enabled = false;
+        if (boxCollider != null) boxCollider.enabled = false;
         MoveDoor(LeftDoor, -moveSpeed, leftClamp);
         MoveDoor(RightDoor, moveSpeed, rightClamp);
     }
 
     public void MoveDoor(GameObject moveDoor, int moveDire, Vector2 clamp)
     {
+        if (moveDoor == null) return;
+        float dt = GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime;
         Vector2 moveTransform = moveDoor.transform.localPosition;
-        moveTransform += moveDire * GameTimer.Instance.GetScaledDeltaTime() * this.moveVec;
+        moveTransform += moveDire * dt * this.moveVec;
         moveTransform.x = Mathf.Clamp(moveTransform.x, clamp.x, clamp.y);
         moveDoor.transform.localPosition = moveTransform;
     }
 
     public void CloseDoor()
     {
-        boxCollider.enabled = true;
+        if (boxCollider != null) boxCollider.enabled = true;
         MoveDoor(LeftDoor, 1, leftClamp);
         MoveDoor(RightDoor, -1, rightClamp);
     }
     public void HitDmg(int dmg, float hitStop)
     {
+        if (isDead) return;
         // 防護点上回ってHP回復したわバカタレ
         int damage = dmg - armorInt;
         if (damage < 0) damage = 0;
         NowHitPoint -= damage;
-        EffectManager.Instance.ActEffect_Num(damage, this.transform.position, 1);
-        EffectManager.Instance.ActEffect_Num(-armorInt, this.transform.position + Vector3.up * 0.2f, 1, new Color(0.8f, 0.8f, 0.8f, 1), 0.5f);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(damage, this.transform.position, 1);
+            if (armorInt > 0)
+            {
+                EffectManager.Instance.ActEffect_Num(-armorInt, this.transform.position + Vector3.up * 0.2f, 1, new Color(0.8f, 0.8f, 0.8f, 1), 0.5f);
+            }
+        }
 
         if (NowHitPoint <= 0)
         {
@@ -163,19 +163,26 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 
     public void HackDmg(int dmg, float hitStop)
     {
+        if (isDead) return;
         int totalDamage = dmg * hackMag;
         NowHitPoint -= totalDamage;
-        EffectManager.Instance.ActEffect_Num(totalDamage, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(totalDamage, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        }
 
         if (NowHitPoint <= 0)
         {
@@ -183,11 +190,14 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
     private bool isDead = false;
@@ -213,7 +223,8 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
         }
         try
         {
-            while (LeftDoor != null && LeftDoor.transform.localPosition.x > leftClamp.x)
+            while ((LeftDoor != null && LeftDoor.transform.localPosition.x > leftClamp.x)
+                || (RightDoor != null && RightDoor.transform.localPosition.x < rightClamp.y))
             {
                 OpenDoor(2);
                 await UniTask.Yield(cancellationToken: token);

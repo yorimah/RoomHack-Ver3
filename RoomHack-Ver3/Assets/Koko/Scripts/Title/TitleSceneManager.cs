@@ -8,6 +8,7 @@ public class TitleSceneManager : MonoBehaviour
     GameObject[] TitleText;
 
     bool sequenceEnd = false;
+    bool isLoading = false;
 
     float timer = 0;
     [SerializeField]
@@ -30,14 +31,18 @@ public class TitleSceneManager : MonoBehaviour
             sequenceEnd = true;
         }
 
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0) && !isLoading)
         {
             if (sequenceEnd)
             {
                 if (nextScene != null && nextScene.Length > 0)
                 {
                     int rand = Random.Range(0, nextScene.Length);
-                    SceneManager.LoadScene(nextScene[rand]);
+                    if (!string.IsNullOrEmpty(nextScene[rand]))
+                    {
+                        isLoading = true;
+                        SceneManager.LoadScene(nextScene[rand]);
+                    }
                 }
             }
             else

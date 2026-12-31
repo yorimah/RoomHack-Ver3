@@ -57,19 +57,23 @@ public class GameManager : MonoBehaviour
 
     IEnumerator ClearSequence()
     {
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSecondsRealtime(0.5f);
         if (GameTimer.Instance != null)
         {
             GameTimer.Instance.playTime = 0;
         }
 
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSecondsRealtime(1.5f);
 
         floorData.AddNowFloor();
         bool hasStageData = stageDataBank != null
             && stageDataBank.dataList != null
             && floorData.SelectStageNo >= 0
             && floorData.SelectStageNo < stageDataBank.dataList.Count;
+        if (GameTimer.Instance != null)
+        {
+            GameTimer.Instance.playTime = 1;
+        }
         if (hasStageData && floorData.NowFloor >= stageDataBank.dataList[floorData.SelectStageNo].floorNum)
         {
             statusSave.HitPointInit();

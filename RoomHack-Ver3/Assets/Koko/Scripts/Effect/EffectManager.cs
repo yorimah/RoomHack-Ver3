@@ -55,13 +55,19 @@ public class EffectManager : MonoBehaviour
     public GameObject ActEffect(EffectType _effectType, Vector2 _pos, float _rot, bool _isScaleTime)
     {
         useableEffect = null;
+        int typeIndex = (int)_effectType;
+        if (typeIndex < 0 || typeIndex >= poolList.Count || effectPrefab == null || typeIndex >= effectPrefab.Length || effectPrefab[typeIndex] == null)
+        {
+            Debug.LogError($"EffectManager: EffectType({_effectType}) が範囲外またはプレハブ未設定です。");
+            return null;
+        }
 
-        List<GameObject> pool = poolList[(int)_effectType];
+        List<GameObject> pool = poolList[typeIndex];
 
         // 使ってないオブジェクトを検索
         foreach (var item in pool)
         {
-            if (item.activeSelf == false)
+            if (item != null && item.activeSelf == false)
             {
                 useableEffect = item;
                 break;
@@ -72,7 +78,7 @@ public class EffectManager : MonoBehaviour
         if (useableEffect == null)
         {
             //Debug.Log("effe");
-            useableEffect = Instantiate(effectPrefab[(int)_effectType], this.transform);
+            useableEffect = Instantiate(effectPrefab[typeIndex], this.transform);
             pool.Add(useableEffect);
         }
 
@@ -88,7 +94,10 @@ public class EffectManager : MonoBehaviour
 
         // エフェクト起動
         useableEffect.SetActive(true);
-        useableEffect.GetComponent<ParticleSystem>().Play();
+        if (useableEffect.TryGetComponent<ParticleSystem>(out var ps))
+        {
+            ps.Play();
+        }
 
         // タイムスケールのオンオフ
         if (_isScaleTime) StartCoroutine(EffectSpeedScaled(useableEffect));
@@ -106,37 +115,54 @@ public class EffectManager : MonoBehaviour
     public GameObject ActEffect_Time(EffectType _effectType, Vector2 _pos, float _rot, bool _isScaleTime, float _lifeTime)
     {
         GameObject effect = ActEffect(_effectType, _pos, _rot, _isScaleTime);
-        StartCoroutine(EffectLifeTime(effect, _lifeTime));
+        if (effect != null)
+        {
+            StartCoroutine(EffectLifeTime(effect, _lifeTime));
+        }
         return effect;
     }
 
     // エフェクト追従版
     public GameObject ActEffect_PositionTrace(EffectType _effectType, GameObject _target, Vector2 _posOffset)
     {
+        if (_target == null) return null;
         GameObject effect = ActEffect(_effectType, _target.transform.position, _target.transform.localEulerAngles.z, true);
-        StartCoroutine(EffectPositionTrace(effect, _target, _posOffset));
-        StartCoroutine(EffectTraceStoper(effect, _target));
+        if (effect != null)
+        {
+            StartCoroutine(EffectPositionTrace(effect, _target, _posOffset));
+            StartCoroutine(EffectTraceStoper(effect, _target));
+        }
         return effect;
     }
 
     // エフェクト追従（角度込み）
     public GameObject ActEffect_Trace(EffectType _effectType, GameObject _target, Vector2 _posOffset, float _rotOffset)
     {
+        if (_target == null) return null;
         GameObject effect = ActEffect(_effectType, _target.transform.position, _target.transform.localEulerAngles.z, true);
-        StartCoroutine(EffectPositionTrace(effect, _target, _posOffset));
-        StartCoroutine(EffectRotationTrace(effect, _target, _rotOffset));
-        StartCoroutine(EffectTraceStoper(effect, _target));
+        if (effect != null)
+        {
+            StartCoroutine(EffectPositionTrace(effect, _target, _posOffset));
+            StartCoroutine(EffectRotationTrace(effect, _target, _rotOffset));
+            StartCoroutine(EffectTraceStoper(effect, _target));
+        }
         return effect;
     }
 
     // エフェクト再生速度を調整するか否か
     IEnumerator EffectSpeedScaled(GameObject _effect)
     {
-        while (_effect.activeSelf)
+        if (_effect == null || !_effect.TryGetComponent<ParticleSystem>(out var ps))
         {
-            //Debug.Log("追跡中！" + timer +" / "+ _effect +"  / "+ _target);
-            var main = _effect.GetComponent<ParticleSystem>().main;
-            main.simulationSpeed = GameTimer.Instance.GetCustomTimeScale();
+            yield break;
+        }
+        while (_effect != null && _effect.activeSelf)
+        {
+            if (GameTimer.Instance != null)
+            {
+                var main = ps.main;
+                main.simulationSpeed = GameTimer.Instance.GetCustomTimeScale();
+            }
 
             yield return null;
         }

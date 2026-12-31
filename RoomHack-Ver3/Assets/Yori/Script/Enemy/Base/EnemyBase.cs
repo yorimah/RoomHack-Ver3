@@ -95,9 +95,17 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
     [SerializeField, Header("MaxHP")]
     private int SerializeMaxHp;
 
+    private float baseMoveSpeed;
+    private bool baseMoveSpeedCaptured = false;
+
     public new Rigidbody2D rigidbody;
-    public void Awake()
+    protected virtual void Awake()
     {
+        if (!baseMoveSpeedCaptured)
+        {
+            baseMoveSpeed = moveSpeed;
+            baseMoveSpeedCaptured = true;
+        }
         GunDataInit();
 
         rigidbody = GetComponent<Rigidbody2D>();
@@ -110,7 +118,7 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
         }
         NowHitPoint = MaxHitPoint;
 
-        setEnemeyList.EnemyListAdd(this);
+        setEnemeyList?.EnemyListAdd(this);
 
         HackObjectName = GetType().Name;
 
@@ -122,14 +130,15 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
 
     public float diffusionRate;
 
-    void Update()
+    protected virtual void Update()
     {
         currentState?.Execute();
+        float dt = GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime;
         if (rigidbody != null)
         {
-            rigidbody.linearVelocity *= Mathf.Pow(Mathf.Max(0f, moveCoefficient), Time.deltaTime * 60f);
+            rigidbody.linearVelocity *= Mathf.Pow(Mathf.Max(0f, moveCoefficient), dt * 60f);
         }
-        diffusionRate -= diffusionRate * GameTimer.Instance.GetScaledDeltaTime();
+        diffusionRate -= diffusionRate * Mathf.Clamp01(dt);
         diffusionRate = Mathf.Clamp(diffusionRate, minDiffusionRate, maxDiffusionRate);
     }
 
@@ -164,8 +173,7 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
         {
             return;
         }
-        setScoreDestroy.AddScoreDestroy(1);
-        //setEnemeyList.EnemyListRemove(this);
+        setScoreDestroy?.AddScoreDestroy(1);
         isDead = true;
         ChangeState(EnemyStateType.Die);
     }
@@ -177,6 +185,11 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
 
     public void GunDataInit()
     {
+        if (!baseMoveSpeedCaptured)
+        {
+            baseMoveSpeed = moveSpeed;
+            baseMoveSpeedCaptured = true;
+        }
         if (gunData == null)
         {
             return;
@@ -187,17 +200,24 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
         bulletSpeed = gunData.BulletSpeed;
         stoppingPower = gunData.Power;
         shotIntervalTime = shotRate > 0 ? 1f / shotRate : 0f;
-        moveSpeed += gunData.Maneuverability;
+        moveSpeed = baseMoveSpeed + gunData.Maneuverability;
         recoil = gunData.Recoil;
     }
     public void HitDmg(int dmg, float hitStop)
     {
+        if (isDead) return;
         // 防護点上回ってHP回復したわバカタレ
         int damage = dmg - armorInt;
         if (damage < 0) damage = 0;
         NowHitPoint -= damage;
-        EffectManager.Instance.ActEffect_Num(damage, this.transform.position, 1);
-        EffectManager.Instance.ActEffect_Num(-armorInt, this.transform.position + Vector3.up * 0.2f, 1, new Color(0.8f,0.8f,0.8f,1), 0.5f);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(damage, this.transform.position, 1);
+            if (armorInt > 0)
+            {
+                EffectManager.Instance.ActEffect_Num(-armorInt, this.transform.position + Vector3.up * 0.2f, 1, new Color(0.8f, 0.8f, 0.8f, 1), 0.5f);
+            }
+        }
 
         if (NowHitPoint <= 0)
         {
@@ -205,19 +225,26 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 
     public void HackDmg(int dmg, float hitStop)
     {
+        if (isDead) return;
         // ハックダメージに防護点計算してたら意味ないやんけ！おい！
         NowHitPoint -= dmg;
-        EffectManager.Instance.ActEffect_Num(dmg, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(dmg, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        }
 
         if (NowHitPoint <= 0)
         {
@@ -225,11 +252,14 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 

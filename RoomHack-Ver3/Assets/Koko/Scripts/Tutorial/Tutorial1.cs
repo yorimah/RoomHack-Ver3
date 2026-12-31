@@ -18,6 +18,7 @@ public class Tutorial1 : MonoBehaviour
     float timer = 0;
 
     bool isFloorStart = false;
+    bool isLoading = false;
 
 
     [Inject]
@@ -34,6 +35,8 @@ public class Tutorial1 : MonoBehaviour
 
     private void Update()
     {
+        if (GameTimer.Instance == null) return;
+
         // ゲーム起動チェック
         if (GameTimer.Instance.playTime == 1)
         {
@@ -55,7 +58,12 @@ public class Tutorial1 : MonoBehaviour
             GameTimer.Instance.playTime = 1;
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape)) SceneManager.LoadScene("Tutorial0-3_saveedit");
+        if (!isLoading && Input.GetKeyDown(KeyCode.Escape))
+        {
+            isLoading = true;
+            SceneManager.LoadScene("Tutorial0-3_saveedit");
+            return;
+        }
 
         switch (index)
         {
@@ -227,7 +235,7 @@ public class Tutorial1 : MonoBehaviour
                 // 説明開始条件
                 for (int i = 0; i < enemies.Count; i++)
                 {
-                    if (enemies[i].isDead) isExplain = true;
+                    if (enemies[i] != null && enemies[i].isDead) isExplain = true;
                 }
 
                 // 説明終了条件
@@ -259,12 +267,16 @@ public class Tutorial1 : MonoBehaviour
                 bool isClear = true;
                 for (int i = 0; i < enemies.Count; i++)
                 {
-                    if (!enemies[i].isDead) isClear = false;
+                    if (enemies[i] != null && !enemies[i].isDead) isClear = false;
                 }
 
                 if (isClear) timer += Time.deltaTime;
 
-                if (timer > 1.8f) SceneManager.LoadScene("Tutorial0-2_saveedit");
+                if (!isLoading && timer > 1.8f)
+                {
+                    isLoading = true;
+                    SceneManager.LoadScene("Tutorial0-2_saveedit");
+                }
 
                 break;
         }

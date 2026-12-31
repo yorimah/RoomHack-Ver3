@@ -36,12 +36,19 @@ public class DetonationObject : BombCore, IHackObject, IDamageable
 
     public void HitDmg(int dmg, float hitStop)
     {
+        if (isDead) return;
         // 防護点上回ってHP回復したわバカタレ
         int damage = dmg - armorInt;
         if (damage < 0) damage = 0;
         NowHitPoint -= damage;
-        EffectManager.Instance.ActEffect_Num(damage, this.transform.position, 1);
-        EffectManager.Instance.ActEffect_Num(-armorInt, this.transform.position + Vector3.up * 0.2f, 1, new Color(0.8f, 0.8f, 0.8f, 1), 0.5f);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(damage, this.transform.position, 1);
+            if (armorInt > 0)
+            {
+                EffectManager.Instance.ActEffect_Num(-armorInt, this.transform.position + Vector3.up * 0.2f, 1, new Color(0.8f, 0.8f, 0.8f, 1), 0.5f);
+            }
+        }
 
         if (NowHitPoint <= 0)
         {
@@ -49,19 +56,26 @@ public class DetonationObject : BombCore, IHackObject, IDamageable
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
 
     public void HackDmg(int dmg, float hitStop)
     {
+        if (isDead) return;
         int totalDamage = dmg * hackMag;
         NowHitPoint -= totalDamage;
-        EffectManager.Instance.ActEffect_Num(totalDamage, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect_Num(totalDamage, this.transform.position, 1, new Color32(195, 4, 197, 255), 1);
+        }
 
         if (NowHitPoint <= 0)
         {
@@ -69,11 +83,14 @@ public class DetonationObject : BombCore, IHackObject, IDamageable
         }
         else
         {
-            if (hitDamegeLayer == 2)
+            if (hitDamegeLayer == 2 && SeManager.Instance != null)
             {
                 SeManager.Instance.Play("Hit");
             }
-            HitStopper.Instance.StopTime(hitStop);
+            if (HitStopper.Instance != null)
+            {
+                HitStopper.Instance.StopTime(hitStop);
+            }
         }
     }
     private bool isDead = false;

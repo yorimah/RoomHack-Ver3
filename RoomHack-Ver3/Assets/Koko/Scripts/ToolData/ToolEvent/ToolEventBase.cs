@@ -13,6 +13,10 @@ public abstract class ToolEventBase : MonoBehaviour
 
     public void EventStart()
     {
+        if (isEventAct || isSet)
+        {
+            return;
+        }
         isEventAct = true;
     }
 
@@ -58,6 +62,12 @@ public abstract class ToolEventBase : MonoBehaviour
             {
                 Enter();
                 isSet = true;
+                if (!isEventAct)
+                {
+                    Exit();
+                    isSet = false;
+                    return;
+                }
             }
 
             Execute();

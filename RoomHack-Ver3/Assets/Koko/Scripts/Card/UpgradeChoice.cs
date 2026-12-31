@@ -10,6 +10,7 @@ public class UpgradeChoice : MonoBehaviour
     string[] nextScene;
 
     bool nextSceneFrag = false;
+    bool isLoading = false;
     float timer;
     [SerializeField]
     float changeTime = 1;
@@ -21,8 +22,12 @@ public class UpgradeChoice : MonoBehaviour
     private float[] _weights;
     private void Start()
     {
+        if (SaveManager.Instance == null)
+        {
+            return;
+        }
         data = SaveManager.Instance.Load();
-        if (upGradeCardData == null || upGradeCardData.upGradeCardList == null || upGradeCardData.upGradeCardList.Count == 0)
+        if (data == null || upGradeCardData == null || upGradeCardData.upGradeCardList == null || upGradeCardData.upGradeCardList.Count == 0)
         {
             return;
         }
@@ -108,23 +113,39 @@ public class UpgradeChoice : MonoBehaviour
         // カード取得したかどうか
         if (nextSceneFrag)
         {
+            if (isLoading)
+            {
+                return;
+            }
             timer += Time.deltaTime;
             if (timer > changeTime && nextScene != null && nextScene.Length > 0)
             {
                 int rand = Random.Range(0, nextScene.Length);
-                SceneManager.LoadScene(nextScene[rand]);
+                if (!string.IsNullOrEmpty(nextScene[rand]))
+                {
+                    isLoading = true;
+                    SceneManager.LoadScene(nextScene[rand]);
+                }
             }
         }
         else if (Camera.main != null && Input.GetMouseButtonDown(0))
         {
+            if (nextScene == null || nextScene.Length == 0)
+            {
+                Debug.LogError("UpgradeChoice: 遷移先シーンが設定されていません。");
+                return;
+            }
             // カード取得してないならマウスポジションにレイ投擲
             foreach (RaycastHit2D hit in Physics2D.RaycastAll(MousePos(), Vector2.zero))
             {
                 if (hit.collider != null && hit.collider.TryGetComponent<ICardType>(out nowCard))
                 {
-                    data.score_Stage++;
-                    data = nowCard.Choiced(data);
-                    SaveManager.Instance.Save(data);
+                    if (data != null && SaveManager.Instance != null)
+                    {
+                        data.score_Stage++;
+                        data = nowCard.Choiced(data);
+                        SaveManager.Instance.Save(data);
+                    }
                     nextSceneFrag = true;
                     break;
                 }

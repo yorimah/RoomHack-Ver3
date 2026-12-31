@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class ToolEvent_FastReload : ToolEventBase, IToolEvent_ToolManager
 {
@@ -23,14 +23,21 @@ public class ToolEvent_FastReload : ToolEventBase, IToolEvent_ToolManager
 
     protected override void Execute()
     {
-        int handNum = toolManager.GetHandData().Count;
-        for (int i = 0; i < handNum; i++)
+        if (toolManager != null)
         {
-            toolManager.HandTrash(0);
-        }
-        for (int i = 0; i < handNum; i++)
-        {
-            toolManager.DeckDraw();
+            var hand = toolManager.GetHandData();
+            if (hand != null)
+            {
+                int handNum = hand.Count;
+                for (int i = 0; i < handNum; i++)
+                {
+                    toolManager.HandTrash(0);
+                }
+                for (int i = 0; i < handNum; i++)
+                {
+                    toolManager.DeckDraw();
+                }
+            }
         }
 
         EventEnd();

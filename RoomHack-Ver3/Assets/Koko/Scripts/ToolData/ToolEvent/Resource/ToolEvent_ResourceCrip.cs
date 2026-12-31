@@ -21,7 +21,10 @@ public class ToolEvent_ResourceCrip : ToolEventBase, IToolEvent_ToolManager
 
     protected override void Execute()
     {
-        toolManager.DeckDraw();
+        if (toolManager != null)
+        {
+            toolManager.DeckDraw();
+        }
         EventEnd();
     }
 

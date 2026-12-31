@@ -12,9 +12,9 @@ public class ToolUIController_MouseWheel : ToolUIController
 
     public override void SelectIndexCheck()
     {
-        isHandOn = true;
+        isHandOn = handToolUIList.Count > 0;
 
-        if (handToolUIList.Count == 0)
+        if (!isHandOn)
         {
             selectIndex = 0;
             scrollAccumulator = 0f;
@@ -33,7 +33,14 @@ public class ToolUIController_MouseWheel : ToolUIController
                     step = scrollAccumulator > 0f ? 1 : -1;
                 }
                 selectIndex -= step;
-                scrollAccumulator = 0f;
+                if (Mathf.Abs(scrollAccumulator) >= 1f)
+                {
+                    scrollAccumulator -= step;
+                }
+                else
+                {
+                    scrollAccumulator = 0f;
+                }
             }
         }
 
@@ -63,13 +70,10 @@ public class ToolUIController_MouseWheel : ToolUIController
             bool canPlay = i < handPlayList.Count && handPlayList[i];
 
             // 選択中カードの説明文はコスト不足でも表示する
-            if (i == selectIndex && toolTextDemo != null && toolDataBank != null && toolDataBank.toolDataList != null)
+            if (i == selectIndex && toolTextDemo != null && toolDataBank != null
+                && toolDataBank.TryGetToolData(hand.thisTool, out var toolData))
             {
-                int toolIndex = (int)hand.thisTool;
-                if (toolIndex >= 0 && toolIndex < toolDataBank.toolDataList.Count)
-                {
-                    toolTextDemo.inputText = toolDataBank.toolDataList[toolIndex].toolText;
-                }
+                toolTextDemo.inputText = toolData.toolText;
             }
 
             // ツールコストが足りるかチェック

@@ -21,6 +21,7 @@ public class SecurityRobotIdleState : IEnemyState
     private int segment = 20;
 
     private GameObject viewRange;
+    private Material runtimeMaterial;
     private Rigidbody2D enemyRigidBody;
 
     private float checkDistance = 1;
@@ -41,11 +42,34 @@ public class SecurityRobotIdleState : IEnemyState
 
         var mr = viewRange.GetComponent<MeshRenderer>();
 
-        mr.material = new Material(shotRanageMaterial);
-        mr.material.color = new Color(1, 1, 0, 0.3f); // 半透明黄色(仮)
+        if (shotRanageMaterial != null)
+        {
+            runtimeMaterial = new Material(shotRanageMaterial);
+            runtimeMaterial.color = new Color(1, 1, 0, 0.3f); // 半透明黄色(仮)
+            mr.material = runtimeMaterial;
+        }
         mr.sortingOrder = 10;
         vertices = new Vector3[segment + 2];
         triangles = new int[segment * 3];
+    }
+
+    public void Dispose()
+    {
+        if (runtimeMaterial != null)
+        {
+            Object.Destroy(runtimeMaterial);
+            runtimeMaterial = null;
+        }
+        if (mesh != null)
+        {
+            Object.Destroy(mesh);
+            mesh = null;
+        }
+        if (viewRange != null)
+        {
+            Object.Destroy(viewRange);
+            viewRange = null;
+        }
     }
     public void Enter()
     {

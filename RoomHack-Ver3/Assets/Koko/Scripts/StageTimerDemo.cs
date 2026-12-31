@@ -21,7 +21,7 @@ public class StageTimerDemo : MonoBehaviour
     ISetHitPoint setHitPoint;
     public float GetTimer
     {
-        get => timer;
+        get => getTime != null ? getTime.gameTime : 0f;
         private set { }
     }
 
@@ -41,15 +41,21 @@ public class StageTimerDemo : MonoBehaviour
 
     private void Update()
     {
+        if (!isDebug && setTime != null) setTime.GameTime();
 
-        if (!isDebug) setTime.GameTime();
-
-        dispText.text = Mathf.Max(0f, getTime.gameTime).ToString("00.00");
+        if (getTime == null)
+        {
+            return;
+        }
+        if (dispText != null)
+        {
+            dispText.text = Mathf.Max(0f, getTime.gameTime).ToString("00.00");
+        }
 
         if (getTime.gameTime <= 0 && !isDeadLineTriggered)
         {
             isDeadLineTriggered = true;
-            setHitPoint.DeadLineDamage();
+            setHitPoint?.DeadLineDamage();
         }
     }
 

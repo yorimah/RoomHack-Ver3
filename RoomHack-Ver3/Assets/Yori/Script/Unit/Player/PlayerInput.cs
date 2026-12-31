@@ -111,6 +111,7 @@ public class PlayerInput : IPlayerInput, IDisposable
             return;
         }
         isDisposed = true;
+        ChangeState = null;
         cts?.Cancel();
         cts?.Dispose();
         cts = null;

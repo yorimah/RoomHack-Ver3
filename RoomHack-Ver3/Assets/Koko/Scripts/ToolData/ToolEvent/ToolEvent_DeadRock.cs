@@ -9,6 +9,7 @@ public class ToolEvent_DeadRock : ToolEventBase, IToolEvent_Target, IToolEvent_T
     public GameObject hackTargetObject { get; set; }
     public void Tracking(GameObject _gameObject)
     {
+        if (_gameObject == null) return;
         this.transform.position = _gameObject.transform.position;
         this.transform.localEulerAngles = _gameObject.transform.localEulerAngles;
     }
@@ -56,7 +57,10 @@ public class ToolEvent_DeadRock : ToolEventBase, IToolEvent_Target, IToolEvent_T
         }
 
         EventAdd(hackTargetObject);
-        effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        if (EffectManager.Instance != null)
+        {
+            effect = EffectManager.Instance.ActEffect_PositionTrace(EffectManager.EffectType.Bad, this.gameObject, Vector2.zero);
+        }
         timer = setTime;
     }
 
@@ -73,7 +77,10 @@ public class ToolEvent_DeadRock : ToolEventBase, IToolEvent_Target, IToolEvent_T
         Tracking(hackTargetObject);
 
         // 終了条件
-        timer -= GameTimer.Instance.GetScaledDeltaTime();
+        if (GameTimer.Instance != null)
+        {
+            timer -= GameTimer.Instance.GetScaledDeltaTime();
+        }
         if (timer <= 0 || targetData.isDead)
         {
             EventEnd();

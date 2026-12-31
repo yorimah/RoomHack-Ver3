@@ -77,7 +77,10 @@ public class ToolGetSceneManager : MonoBehaviour
 
         // ランダムなtoolをリストに入力、重複しない
         List<ToolGetData> dataList = new List<ToolGetData>();
-        dataList.AddRange(toolGetDataList.dataList);
+        if (toolGetDataList != null && toolGetDataList.dataList != null)
+        {
+            dataList.AddRange(toolGetDataList.dataList);
+        }
 
         for (int i = 0; i < selectableToolNum; i++)
         {
@@ -113,18 +116,21 @@ public class ToolGetSceneManager : MonoBehaviour
 
 
         // toolUI生成
-        for (int i = 0; i < addToolList.Count; i++)
+        if (toolUIPrefab != null)
         {
-            ToolUI instanceToolUI = Instantiate(toolUIPrefab, this.transform.position, Quaternion.identity, this.transform);
-            toolUIList.Add(instanceToolUI);
+            for (int i = 0; i < addToolList.Count; i++)
+            {
+                ToolUI instanceToolUI = Instantiate(toolUIPrefab, this.transform.position, Quaternion.identity, this.transform);
+                toolUIList.Add(instanceToolUI);
 
-            float offset = (-(sideSpace / 2) * (addToolList.Count - 1)) + (sideSpace * i);
-            instanceToolUI.GetComponent<RectTransform>().localPosition = new Vector2(offset, -1000);
-            instanceToolUI.toMovePosition = new Vector2(offset, 0);
+                float offset = (-(sideSpace / 2) * (addToolList.Count - 1)) + (sideSpace * i);
+                instanceToolUI.GetComponent<RectTransform>().localPosition = new Vector2(offset, -1000);
+                instanceToolUI.toMovePosition = new Vector2(offset, 0);
 
-            instanceToolUI.isOpen = true;
-            instanceToolUI.thisTool = addToolList[i];
-            instanceToolUI.toScale = new Vector2(1.5f, 1.5f);
+                instanceToolUI.isOpen = true;
+                instanceToolUI.thisTool = addToolList[i];
+                instanceToolUI.toScale = new Vector2(1.5f, 1.5f);
+            }
         }
     }
 
@@ -139,7 +145,7 @@ public class ToolGetSceneManager : MonoBehaviour
         // 選択中
         if (!isSelected)
         {
-            if (toolUIListDispCanvas.isDisp)
+            if (toolUIListDispCanvas != null && toolUIListDispCanvas.isDisp)
             {
                 if (Input.GetKeyDown(KeyCode.Mouse0))
                 {
@@ -149,7 +155,7 @@ public class ToolGetSceneManager : MonoBehaviour
             else
             {
                 // デッキクリックでデッキリスト表示
-                if (deckIcon.isPointerOn && Input.GetKeyDown(KeyCode.Mouse0))
+                if (deckIcon != null && toolUIListDispCanvas != null && deckIcon.isPointerOn && Input.GetKeyDown(KeyCode.Mouse0))
                 {
                     toolUIListDispCanvas.isDisp = true;
                 }
@@ -158,15 +164,19 @@ public class ToolGetSceneManager : MonoBehaviour
                     // 取得可能ツールの表示設定
                     for (int i = 0; i < toolUIList.Count; i++)
                     {
+                        if (toolUIList[i] == null)
+                        {
+                            continue;
+                        }
                         // マウスがツールの上に載ったら
                         if (toolUIList[i].isPointerOn)
                         {
                             // 拡大して説明文
                             toolUIList[i].toScale = new Vector2(2, 2);
-                            int toolIdx = (int)toolUIList[i].thisTool;
-                            if (explainText != null && toolDataBank != null && toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count)
+                            if (explainText != null && toolDataBank != null
+                                && toolDataBank.TryGetToolData(toolUIList[i].thisTool, out var toolData))
                             {
-                                explainText.inputText = toolDataBank.toolDataList[toolIdx].toolText;
+                                explainText.inputText = toolData.toolText;
                             }
 
                             // 選択クリック
@@ -187,9 +197,14 @@ public class ToolGetSceneManager : MonoBehaviour
         }
         else
         {
-            
-            toolUIListDispCanvas.isDisp = false;    // デッキ表示は停止
-            deckIcon.toMovePosition = new Vector2(-1500, 0); // アイコンを画面外へ
+            if (toolUIListDispCanvas != null)
+            {
+                toolUIListDispCanvas.isDisp = false;    // デッキ表示は停止
+            }
+            if (deckIcon != null)
+            {
+                deckIcon.toMovePosition = new Vector2(-1500, 0); // アイコンを画面外へ
+            }
         }
     }
 
@@ -205,6 +220,7 @@ public class ToolGetSceneManager : MonoBehaviour
         // 取らなかったやつ移動
         for (int i = 0; i < toolUIList.Count; i++)
         {
+            if (toolUIList[i] == null) continue;
             float offset = (-(sideSpace / 2) * (addToolList.Count - 1)) + (sideSpace * i);
             toolUIList[i].toMovePosition = new Vector2(offset, 1000);
             toolUIList[i].isOpen = false;
@@ -216,7 +232,10 @@ public class ToolGetSceneManager : MonoBehaviour
 
         // 取得ツールUI移動
         _toolUI.toMovePosition = new Vector2(-1500, 0);
-        explainText.inputText = " ";
+        if (explainText != null)
+        {
+            explainText.inputText = " ";
+        }
 
         yield return new WaitForSecondsRealtime(1f);
 
@@ -230,7 +249,15 @@ public class ToolGetSceneManager : MonoBehaviour
         // 次のステージを決定してシーンロード
         if (stageSceneLoader != null)
         {
-            SceneManager.LoadScene(stageSceneLoader.NextFloorSceneLoad());
+            string nextScene = stageSceneLoader.NextFloorSceneLoad();
+            if (!string.IsNullOrEmpty(nextScene))
+            {
+                SceneManager.LoadScene(nextScene);
+            }
+            else
+            {
+                Debug.LogError("ToolGetSceneManager: 遷移先シーン名が空です。");
+            }
         }
 
         // 旧ステージロードスクリプト、コメントアウトしときます
@@ -258,17 +285,16 @@ public class ToolGetSceneManager : MonoBehaviour
     public List<ToolTag> IntToDeck(List<int> _list)
     {
         List<ToolTag> toolDeckList = new List<ToolTag>();
-        if (_list == null || toolDataBank == null || toolDataBank.toolDataList == null)
+        if (_list == null || toolDataBank == null)
         {
             return toolDeckList;
         }
 
         for (int i = 0; i < _list.Count; i++)
         {
-            int idx = _list[i];
-            if (idx >= 0 && idx < toolDataBank.toolDataList.Count)
+            if (toolDataBank.TryGetToolDataByInt(_list[i], out var data))
             {
-                toolDeckList.Add(toolDataBank.toolDataList[idx].toolTag);
+                toolDeckList.Add(data.toolTag);
             }
         }
 

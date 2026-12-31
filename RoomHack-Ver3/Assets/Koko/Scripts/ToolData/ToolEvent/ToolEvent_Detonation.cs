@@ -26,6 +26,12 @@ public class ToolEvent_Detonation : ToolEventBase, IToolEvent_Target/*, IToolEve
 
     protected override void Enter()
     {
+        if (hackTargetObject == null || granadePrefab == null)
+        {
+            EventEnd();
+            return;
+        }
+        Tracking(hackTargetObject);
         EventAdd(hackTargetObject);
         granade = Instantiate(granadePrefab, this.transform);
     }
@@ -43,6 +49,11 @@ public class ToolEvent_Detonation : ToolEventBase, IToolEvent_Target/*, IToolEve
 
     protected override void Exit()
     {
+        if (granade != null)
+        {
+            Destroy(granade);
+            granade = null;
+        }
         EventRemove(hackTargetObject);
     }
 }

@@ -57,10 +57,9 @@ public class ToolEvent_Disruption : ToolEventBase, IToolEvent_Attack, IToolEvent
             }
 
             int rand = Random.Range(0, handData.Count);
-            int toolIdx = (int)handData[rand];
-            if (toolIdx >= 0 && toolIdx < toolManager.toolDataBank.toolDataList.Count)
+            if (toolManager.toolDataBank.TryGetToolData(handData[rand], out var toolData))
             {
-                int cost = toolManager.toolDataBank.toolDataList[toolIdx].toolCost;
+                int cost = toolData.toolCost;
                 toolManager.HandTrash(rand);
 
                 damage = cost * 10;

@@ -18,9 +18,15 @@ public class ToolEvent_ClockReplication : ToolEventBase, IToolEvent_Target
 
     protected override void Enter()
     {
-
-        EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
-
+        if (hackTargetObject == null)
+        {
+            EventEnd();
+            return;
+        }
+        if (EffectManager.Instance != null)
+        {
+            EffectManager.Instance.ActEffect(EffectManager.EffectType.HitDie, hackTargetObject.transform.position);
+        }
 
         //EventAdd();
     }

@@ -108,9 +108,9 @@ public class ToolManager : MonoBehaviour
                 handPlayList[i] = false;
                 if (hackObj != null && hackObj.cantHackToolType != null)
                 {
-                    int toolIdx = (int)hand;
-                    bool isValidType = toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count
-                        && !hackObj.cantHackToolType.Contains(toolDataBank.toolDataList[toolIdx].toolType);
+                    bool isValidType = toolDataBank != null
+                        && toolDataBank.TryGetToolData(hand, out var handData)
+                        && !hackObj.cantHackToolType.Contains(handData.toolType);
                     // DeadRock / WeponGlitch は EnemyBase のみ対象（Armorust は Door / DetonationObject も可）
                     bool isEnemyOnlyBlocked = (hand == ToolTag.DeadRock || hand == ToolTag.WeponGlitch)
                         && currentTarget.GetComponent<EnemyBase>() == null;
@@ -199,9 +199,10 @@ public class ToolManager : MonoBehaviour
     {
         deckSystem.HandPlay(_index, _target);
         HandTrash(_index);
-        SeManager.Instance.Play("toolPlay");
-
-
+        if (SeManager.Instance != null)
+        {
+            SeManager.Instance.Play("toolPlay");
+        }
     }
 
     public void ChangeRam(float changeRam)
@@ -212,18 +213,42 @@ public class ToolManager : MonoBehaviour
     // ハンドをトラッシュする
     public void HandTrash(int _index)
     {
+        if (deckSystem == null || _index < 0 || _index >= deckSystem.toolHand.Count)
+        {
+            return;
+        }
         deckSystem.HandTrash(_index);
-        toolUIController.HandTrash(_index);
+        if (toolUIController != null)
+        {
+            toolUIController.HandTrash(_index);
+        }
 
-        handCostList.RemoveAt(_index);
-        handPlayList.RemoveAt(_index);
+        if (_index < handCostList.Count)
+        {
+            handCostList.RemoveAt(_index);
+        }
+        if (_index < handPlayList.Count)
+        {
+            handPlayList.RemoveAt(_index);
+        }
+        if (toolUIController != null && toolUIController.selectIndex >= deckSystem.toolHand.Count)
+        {
+            toolUIController.selectIndex = Mathf.Max(0, deckSystem.toolHand.Count - 1);
+        }
     }
 
     // トラッシュをハンドへ
     public void TrashToHand(int _index)
     {
+        if (deckSystem == null || _index < 0 || _index >= deckSystem.toolTrash.Count)
+        {
+            return;
+        }
         deckSystem.ToolMove(deckSystem.toolTrash, _index, deckSystem.toolHand);
-        toolUIController.TrashToHand(_index);
+        if (toolUIController != null)
+        {
+            toolUIController.TrashToHand(_index);
+        }
 
         handCostList.Add(false);
         handPlayList.Add(false);

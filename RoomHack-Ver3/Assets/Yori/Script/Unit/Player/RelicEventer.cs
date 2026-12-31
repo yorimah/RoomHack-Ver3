@@ -79,7 +79,7 @@ public class RelicEventer : MonoBehaviour
             case RelicName.redemption:
                 return new Redemption(setPlayerSpecialAction, getTime, relicName);
         }
-        return new NoneRelic(); ;
+        return new NoneRelic();
     }
 }
 
@@ -236,7 +236,7 @@ public class DeckDraw : DestroyerEventBase
 
     public override void RelicEventAction()
     {
-        if (RelicEventTrigger())
+        if (RelicEventTrigger() && ToolManager.Instance != null)
         {
             ToolManager.Instance.DeckDraw();
         }
@@ -399,9 +399,12 @@ public class LethalEnd : IRelicEvent
         if (RelicEventTrigger())
         {
             useableRam.RamChange(useableRam.RamCapacity);
-            for (int i = 0; i < drawNum; i++)
+            if (ToolManager.Instance != null)
             {
-                ToolManager.Instance.DeckDraw();
+                for (int i = 0; i < drawNum; i++)
+                {
+                    ToolManager.Instance.DeckDraw();
+                }
             }
         }
     }

@@ -5,6 +5,29 @@ using UnityEngine;
 public class ToolDataBank : ScriptableObject
 {
     public List<ToolData> toolDataList = new List<ToolData>();
+
+    public bool TryGetToolData(ToolTag _toolTag, out ToolData _data)
+    {
+        if (toolDataList != null)
+        {
+            for (int i = 0; i < toolDataList.Count; i++)
+            {
+                ToolData item = toolDataList[i];
+                if (item != null && item.toolTag == _toolTag)
+                {
+                    _data = item;
+                    return true;
+                }
+            }
+        }
+        _data = null;
+        return false;
+    }
+
+    public bool TryGetToolDataByInt(int _id, out ToolData _data)
+    {
+        return TryGetToolData((ToolTag)_id, out _data);
+    }
 }
 
 //System.Serializableを設定しないと、データを保持できない(シリアライズできない)ので注意

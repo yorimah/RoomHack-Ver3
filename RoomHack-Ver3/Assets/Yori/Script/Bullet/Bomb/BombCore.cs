@@ -38,14 +38,21 @@ public class BombCore : MonoBehaviour
             SeManager.Instance.Play("Explosion");
         }
         bombColliderRadial = 0f;
-        bombBlast = Instantiate(blastGameObject, this.transform.position, Quaternion.identity).GetComponent<BombBlast>();
-        if (bombBlast != null)
+        GameObject blastObj = Instantiate(blastGameObject, this.transform.position, Quaternion.identity);
+        BombBlast localBlast = blastObj != null ? blastObj.GetComponent<BombBlast>() : null;
+        CircleCollider2D localCollider = localBlast != null ? localBlast.GetComponent<CircleCollider2D>() : null;
+        bombBlast = localBlast;
+        bomBlastCircleCollider = localCollider;
+        if (localCollider != null)
         {
-            bombBlast.explosionPower = explosionPower;
-            bombBlast.explosionRadial = explosionRadial;
-            bombBlast.hitDamegeLayer = GetBlastDamageLayer();
-            bomBlastCircleCollider = bombBlast.GetComponent<CircleCollider2D>();
-            bombBlast.isExplosion = true;
+            localCollider.radius = 0f;
+        }
+        if (localBlast != null)
+        {
+            localBlast.explosionPower = explosionPower;
+            localBlast.explosionRadial = explosionRadial;
+            localBlast.hitDamegeLayer = GetBlastDamageLayer();
+            localBlast.isExplosion = true;
         }
 
         cancellationTokenSource?.Cancel();
@@ -55,23 +62,24 @@ public class BombCore : MonoBehaviour
             cancellationTokenSource.Token,
             this.GetCancellationTokenOnDestroy()
         );
-        _ = Explasion(linked, onComplete);
+        _ = Explasion(linked, localBlast, localCollider, onComplete);
     }
     float bombColliderRadial;
 
-    public async UniTask Explasion(CancellationTokenSource linkedCts, Action onComplete = null)
+    public async UniTask Explasion(CancellationTokenSource linkedCts, BombBlast localBlast, CircleCollider2D localCollider, Action onComplete = null)
     {
         var token = linkedCts.Token;
+        float currentRadius = 0f;
         try
         {
-            while (bombColliderRadial < explosionRadial)
+            while (currentRadius < explosionRadial)
             {
-                bombColliderRadial += 4 * (GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime);
+                currentRadius += 4 * (GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime);
                 token.ThrowIfCancellationRequested();
-                if (bomBlastCircleCollider != null)
+                if (localCollider != null)
                 {
-                    ExplosionRadius(bombColliderRadial);
-                    bomBlastCircleCollider.radius = bombColliderRadial;
+                    ExplosionRadius(currentRadius);
+                    localCollider.radius = currentRadius;
                 }
                 else
                 {
@@ -79,14 +87,15 @@ public class BombCore : MonoBehaviour
                 }
                 await UniTask.Yield(cancellationToken: token);
             }
-            while (bombColliderRadial > 0)
+            while (currentRadius > 0)
             {
-                bombColliderRadial -= 4 * (GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime);
+                currentRadius -= 4 * (GameTimer.Instance != null ? GameTimer.Instance.GetScaledDeltaTime() : Time.deltaTime);
                 token.ThrowIfCancellationRequested();
-                if (bomBlastCircleCollider != null)
+                if (localCollider != null)
                 {
-                    ExplosionRadius(Mathf.Max(0f, bombColliderRadial));
-                    bomBlastCircleCollider.radius = Mathf.Max(0f, bombColliderRadial);
+                    float clamped = Mathf.Max(0f, currentRadius);
+                    ExplosionRadius(clamped);
+                    localCollider.radius = clamped;
                 }
                 else
                 {
@@ -100,13 +109,18 @@ public class BombCore : MonoBehaviour
         }
         finally
         {
-            if (bombBlast != null)
+            if (localBlast != null)
             {
-                bombBlast.gameObject.SetActive(false);
+                Destroy(localBlast.gameObject);
             }
-            if (meshObject != null)
+            if (bombBlast == localBlast)
             {
-                meshObject.SetActive(false);
+                bombBlast = null;
+                bomBlastCircleCollider = null;
+                if (meshObject != null)
+                {
+                    meshObject.SetActive(false);
+                }
             }
             linkedCts.Dispose();
             onComplete?.Invoke();
@@ -121,9 +135,12 @@ public class BombCore : MonoBehaviour
         meshObject = new GameObject(gameObject.name + " ExplosionRadiusMesh");
         meshObject.AddComponent<MeshFilter>();
         var mr = meshObject.AddComponent<MeshRenderer>();
-        runtimeMaterial = new Material(expRadialMaterial);
-        runtimeMaterial.color = new Color(0.75f, 0, 0, 0.5f);
-        mr.material = runtimeMaterial;
+        if (expRadialMaterial != null)
+        {
+            runtimeMaterial = new Material(expRadialMaterial);
+            runtimeMaterial.color = new Color(0.75f, 0, 0, 0.5f);
+            mr.material = runtimeMaterial;
+        }
         mr.sortingOrder = -1;
         mesh = new Mesh();
         meshObject.GetComponent<MeshFilter>().mesh = mesh;

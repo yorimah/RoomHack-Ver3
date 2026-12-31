@@ -20,6 +20,8 @@ public class StageSceneLoader : MonoBehaviour
 
     public string NextFloorSceneLoad()
     {
+        loadScene = string.Empty;
+
         if (floorData == null || stageDataBank == null || stageDataBank.dataList == null)
         {
             Debug.LogError("StageSceneLoader: 必要な参照が未設定です。");
@@ -39,9 +41,19 @@ public class StageSceneLoader : MonoBehaviour
         nowStageData = stageDataBank.dataList[nowStageNum];
         nowRandomFloorData = null;
 
+        if (nowStageData == null || nowStageData.dataList == null)
+        {
+            Debug.LogError($"StageSceneLoader: ステージ {nowStageNum} のデータが未設定です。");
+            return loadScene;
+        }
+
         // 現在のフロアナンバーから次のランダムフロアデータを取得
         for (int i = 0; i < nowStageData.dataList.Count; i++)
         {
+            if (nowStageData.dataList[i] == null)
+            {
+                continue;
+            }
             if (nowStageData.dataList[i].floorNo > nowFloor)
             {
                 break;

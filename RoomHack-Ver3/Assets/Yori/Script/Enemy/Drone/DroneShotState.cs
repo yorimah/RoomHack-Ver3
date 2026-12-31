@@ -39,6 +39,8 @@ public class DroneShotState : IEnemyState
         shotSection = ShotSection.aim;
         timer = 0f;
         flipTimer = 0f;
+        moveDire = Random.value < 0.5f ? -1 : 1;
+        direction = Random.value < 0.5f ? -1 : 1;
     }
 
     public void Execute()
@@ -56,27 +58,28 @@ public class DroneShotState : IEnemyState
             direction = Random.value < 0.5f ? -1 : 1;
             flipTimer = 0f;
         }
-        Vector2 moveXY = moveDire < 0.5f ? new Vector2(1, 0) : new Vector2(0, 1);
-
-        Vector2 emDir = moveXY;
-        Vector2 nextPos = (nowPosition + (emDir * direction));
-
-        // 障害物チェック
-        Vector2 directionToNext = (nextPos - nowPosition).normalized;
-        float checkDistance = 1f;
-
-        RaycastHit2D hit = Physics2D.Raycast(nowPosition, directionToNext, checkDistance, enemy.GetObstacleMask());
-        if (hit.collider != null)
+        if (shotSection != ShotSection.aim)
         {
-            direction *= -1;
-            moveDire = Random.value < 0.5f ? -1 : 1;
-            flipTimer = 0f;
-            enemyRigidBody2D.linearVelocity = Vector2.zero;
-        }
-        else
-        {
-            // Rigidbody2Dで移動
-            enemyRigidBody2D.linearVelocity = directionToNext.normalized * enemy.moveSpeed * GameTimer.Instance.GetCustomTimeScale() / 2;
+            Vector2 moveXY = moveDire < 0.5f ? new Vector2(1, 0) : new Vector2(0, 1);
+            Vector2 nextPos = nowPosition + (moveXY * direction);
+
+            // 障害物チェック
+            Vector2 directionToNext = (nextPos - nowPosition).normalized;
+            float checkDistance = 1f;
+
+            RaycastHit2D hit = Physics2D.Raycast(nowPosition, directionToNext, checkDistance, enemy.GetObstacleMask());
+            if (hit.collider != null)
+            {
+                direction *= -1;
+                moveDire = Random.value < 0.5f ? -1 : 1;
+                flipTimer = 0f;
+                enemyRigidBody2D.linearVelocity = Vector2.zero;
+            }
+            else
+            {
+                // Rigidbody2Dで移動
+                enemyRigidBody2D.linearVelocity = directionToNext.normalized * enemy.moveSpeed * GameTimer.Instance.GetCustomTimeScale() / 2;
+            }
         }
 
         playerCheck.RotationFoward(enemy.transform,enemy.PlayerPosition);

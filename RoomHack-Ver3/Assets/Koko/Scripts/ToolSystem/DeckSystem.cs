@@ -28,7 +28,7 @@ public class DeckSystem : MonoBehaviour
 
     public void DeckSystemStart()
     {
-        setList = IntToDeck(deckListData.DeckList);
+        setList = deckListData != null ? IntToDeck(deckListData.DeckList) : new List<ToolTag>();
 
         DeckGenerate();
     }
@@ -37,7 +37,7 @@ public class DeckSystem : MonoBehaviour
     {
         ToolTag moveTool = ToolTag.none;
 
-        if (_fromToolList != null && _index >= 0 && _index < _fromToolList.Count)
+        if (_fromToolList != null && _toToolList != null && _index >= 0 && _index < _fromToolList.Count)
         {
             moveTool = _fromToolList[_index];
             _toToolList.Add(_fromToolList[_index]);
@@ -157,12 +157,10 @@ public class DeckSystem : MonoBehaviour
         }
 
         ToolTag playTool = toolHand[_index];
-        int toolIdx = (int)playTool;
-        if (toolDataBank != null && toolDataBank.toolDataList != null
-            && toolIdx >= 0 && toolIdx < toolDataBank.toolDataList.Count
-            && toolEventManager != null && toolDataBank.toolDataList[toolIdx].toolEvent != null)
+        if (toolDataBank != null && toolDataBank.TryGetToolData(playTool, out var playData)
+            && toolEventManager != null && playData.toolEvent != null)
         {
-            toolEventManager.EventPlay(toolDataBank.toolDataList[toolIdx].toolEvent, _target);
+            toolEventManager.EventPlay(playData.toolEvent, _target);
         }
 
         return playTool;
@@ -170,14 +168,12 @@ public class DeckSystem : MonoBehaviour
 
     private bool TryGetToolData(ToolTag _tool, out ToolData data)
     {
-        data = null;
-        int idx = (int)_tool;
-        if (toolDataBank == null || toolDataBank.toolDataList == null || idx < 0 || idx >= toolDataBank.toolDataList.Count)
+        if (toolDataBank == null)
         {
+            data = null;
             return false;
         }
-        data = toolDataBank.toolDataList[idx];
-        return data != null;
+        return toolDataBank.TryGetToolData(_tool, out data);
     }
 
     public ToolType ReturnToolType(ToolTag _tool)
@@ -223,24 +219,23 @@ public class DeckSystem : MonoBehaviour
         }
         else
         {
-            Debug.LogError("RamAddで下限を超えました");
+            Debug.LogError("ToolCostUseで下限を超えました");
         }
     }
 
     public List<ToolTag> IntToDeck(List<int> _list)
     {
         List<ToolTag> toolDeckList = new List<ToolTag>();
-        if (_list == null || toolDataBank == null || toolDataBank.toolDataList == null)
+        if (_list == null || toolDataBank == null)
         {
             return toolDeckList;
         }
 
         for (int i = 0; i < _list.Count; i++)
         {
-            int idx = _list[i];
-            if (idx >= 0 && idx < toolDataBank.toolDataList.Count)
+            if (toolDataBank.TryGetToolDataByInt(_list[i], out var data))
             {
-                toolDeckList.Add(toolDataBank.toolDataList[idx].toolTag);
+                toolDeckList.Add(data.toolTag);
             }
         }
 
