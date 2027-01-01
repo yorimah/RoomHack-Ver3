@@ -1,0 +1,62 @@
+name: Unity Compile Check
+
+on:
+  push:
+    branches:
+      - Yori
+      - main
+    paths:
+      - 'RoomHack-Ver3/Assets/**/*.cs'
+      - 'RoomHack-Ver3/Assets/**/*.asmdef'
+      - 'RoomHack-Ver3/Packages/**'
+      - 'RoomHack-Ver3/ProjectSettings/**'
+      - '.github/workflows/unity-compile-check.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: unity-compile-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  compile-check:
+    name: Unity EditMode Compile Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: RoomHack-Ver3/Library
+          key: Library-RoomHack-Ver3-${{ hashFiles('RoomHack-Ver3/Assets/**', 'RoomHack-Ver3/Packages/**', 'RoomHack-Ver3/ProjectSettings/**') }}
+          restore-keys: |
+            Library-RoomHack-Ver3-
+
+      - name: Run Unity Compile Check (EditMode)
+        id: testRunner
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: RoomHack-Ver3
+          unityVersion: auto
+          testMode: EditMode
+          customParameters: -assemblyNames RoomHack.Tests.Editor
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity Compile Check
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-test-results
+          path: ${{ steps.testRunner.outputs.artifactsPath }}
+          if-no-files-found: ignore
