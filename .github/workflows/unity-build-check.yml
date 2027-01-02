@@ -1,4 +1,4 @@
-name: Unity Windows Build Check
+name: Unity Build Check
 
 on:
   push:
@@ -20,27 +20,33 @@ permissions:
   contents: read
 
 jobs:
-  build-windows:
-    name: Build StandaloneWindows64
+  build:
+    name: Build (${{ matrix.targetPlatform }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.ref == 'refs/heads/main' ||
       contains(github.event.head_commit.message, '[build]')
+    strategy:
+      fail-fast: false
+      matrix:
+        targetPlatform:
+          - StandaloneWindows64
+          - WebGL
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Cache Unity Library (StandaloneWindows64)
+      - name: Cache Unity Library (${{ matrix.targetPlatform }})
         uses: actions/cache@v4
         with:
           path: RoomHack-Ver3/Library
-          key: Library-RoomHack-Ver3-StandaloneWindows64-${{ hashFiles('RoomHack-Ver3/Assets/**', 'RoomHack-Ver3/Packages/**', 'RoomHack-Ver3/ProjectSettings/**') }}
+          key: Library-RoomHack-Ver3-${{ matrix.targetPlatform }}-${{ hashFiles('RoomHack-Ver3/Assets/**', 'RoomHack-Ver3/Packages/**', 'RoomHack-Ver3/ProjectSettings/**') }}
           restore-keys: |
-            Library-RoomHack-Ver3-StandaloneWindows64-
+            Library-RoomHack-Ver3-${{ matrix.targetPlatform }}-
 
-      - name: Build Unity Project (StandaloneWindows64)
+      - name: Build Unity Project (${{ matrix.targetPlatform }})
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -49,13 +55,13 @@ jobs:
         with:
           projectPath: RoomHack-Ver3
           unityVersion: auto
-          targetPlatform: StandaloneWindows64
+          targetPlatform: ${{ matrix.targetPlatform }}
           buildName: RoomHack-Ver3
           buildsPath: build
 
-      - name: Upload Windows Build Artifact
+      - name: Upload Build Artifact (${{ matrix.targetPlatform }})
         uses: actions/upload-artifact@v4
         with:
-          name: RoomHack-Ver3-StandaloneWindows64
-          path: build/StandaloneWindows64
+          name: RoomHack-Ver3-${{ matrix.targetPlatform }}
+          path: build/${{ matrix.targetPlatform }}
           retention-days: 14
