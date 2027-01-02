@@ -18,7 +18,7 @@ public class FadeManager : MonoBehaviour
 	public static FadeManager Instance {
 		get {
 			if (instance == null) {
-				instance = FindFirstObjectByType<FadeManager>();
+				instance = FindAnyObjectByType<FadeManager>();
 
 				if (instance == null) {
 					Debug.LogError(typeof(FadeManager) + "is nothing");

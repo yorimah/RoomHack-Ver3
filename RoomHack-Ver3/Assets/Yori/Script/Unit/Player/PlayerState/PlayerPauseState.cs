@@ -20,7 +20,7 @@ public class PlayerPauseState : IPlayerState
         }
     }
 
-    public async UniTask Execute()
+    public UniTask Execute()
     {
         if (GameTimer.Instance.playTime > 0)
         {
@@ -32,6 +32,7 @@ public class PlayerPauseState : IPlayerState
             }
             playerStateContoller.ChangeState(targetState);
         }
+        return UniTask.CompletedTask;
     }
 
     public void Exit()

@@ -16,7 +16,6 @@ public class EnemyDetonation : BombCore
     public float hitStop;
 
     //private CircleCollider2D granadeCollider;
-    bool isExplosion;
 
     bool isExploded = false;
 
@@ -29,7 +28,6 @@ public class EnemyDetonation : BombCore
         {
             SeManager.Instance.Play("BomCount");
         }
-        isExplosion = false;
         isExploded = false;
     }
 
@@ -43,7 +41,6 @@ public class EnemyDetonation : BombCore
         if (timer >= explosionTimer)
         {
             isExploded = true;
-            isExplosion = true;
             colorAlpha = 1f;
             if (spriteRen != null) spriteRen.enabled = false;
             Bomb(() =>

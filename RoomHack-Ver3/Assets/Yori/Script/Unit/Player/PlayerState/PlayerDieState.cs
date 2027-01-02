@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -14,9 +14,9 @@ class PlayerDieState : IPlayerState
         
     }
 
-    public async UniTask Execute()
+    public UniTask Execute()
     {
-        
+        return UniTask.CompletedTask;
     }
 
     public void Exit()

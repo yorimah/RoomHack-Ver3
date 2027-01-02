@@ -37,7 +37,6 @@ public class BombCore : MonoBehaviour
         {
             SeManager.Instance.Play("Explosion");
         }
-        bombColliderRadial = 0f;
         GameObject blastObj = Instantiate(blastGameObject, this.transform.position, Quaternion.identity);
         BombBlast localBlast = blastObj != null ? blastObj.GetComponent<BombBlast>() : null;
         CircleCollider2D localCollider = localBlast != null ? localBlast.GetComponent<CircleCollider2D>() : null;
@@ -64,7 +63,6 @@ public class BombCore : MonoBehaviour
         );
         _ = Explasion(linked, localBlast, localCollider, onComplete);
     }
-    float bombColliderRadial;
 
     public async UniTask Explasion(CancellationTokenSource linkedCts, BombBlast localBlast, CircleCollider2D localCollider, Action onComplete = null)
     {

@@ -17,7 +17,7 @@ public class SeManager : MonoBehaviour
 		public static SeManager Instance {
 				get {
 						if (instance == null) {
-								instance = FindFirstObjectByType<SeManager> ();
+								instance = FindAnyObjectByType<SeManager> ();
 
 								if (instance == null) {
 										Debug.LogError (typeof(SeManager) + "is nothing");
@@ -70,7 +70,7 @@ public class SeManager : MonoBehaviour
 				}
 
 				//有効なAudioListenerが一つも無い場合は生成する。（大体はMainCameraについてる）
-				if (FindObjectsByType<AudioListener> (FindObjectsInactive.Exclude, FindObjectsSortMode.None).All (o => !o.enabled)) {
+				if (FindObjectsByType<AudioListener> (FindObjectsInactive.Exclude).All (o => !o.enabled)) {
 						this.gameObject.AddComponent<AudioListener> ();
 				}
 		}

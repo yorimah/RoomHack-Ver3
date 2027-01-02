@@ -16,7 +16,6 @@ public class Grenade : BombCore
     public float hitStop;
 
     private CircleCollider2D granadeCollider;
-    bool isExplosion;
 
     bool isExploded = false;
 
@@ -28,7 +27,6 @@ public class Grenade : BombCore
         granadeCollider.isTrigger = false;
         MeshInit();
         SeManager.Instance.Play("BomCount");
-        isExplosion = false;
         isExploded = false;
     }
 
@@ -44,7 +42,6 @@ public class Grenade : BombCore
         {
             // 爆発（爆風完了後に破棄）
             isExploded = true;
-            isExplosion = true;
             colorAlpha = 1;
             if (spriteRen != null) spriteRen.enabled = false;
             if (granadeCollider != null) granadeCollider.enabled = false;

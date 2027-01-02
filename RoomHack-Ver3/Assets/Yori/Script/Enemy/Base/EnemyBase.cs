@@ -38,6 +38,7 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
     private LayerMask obstacleMask;
 
     // プレイヤーとの間に障害物があるか判別するスクリプト
+    [System.NonSerialized]
     public PlayerCheck playerCheck;
 
     [SerializeField, Header("予備動作")]
@@ -98,7 +99,7 @@ public class EnemyBase : MonoBehaviour, IDamageable, IHackObject
     private float baseMoveSpeed;
     private bool baseMoveSpeedCaptured = false;
 
-    public new Rigidbody2D rigidbody;
+    public Rigidbody2D rigidbody;
     protected virtual void Awake()
     {
         if (!baseMoveSpeedCaptured)

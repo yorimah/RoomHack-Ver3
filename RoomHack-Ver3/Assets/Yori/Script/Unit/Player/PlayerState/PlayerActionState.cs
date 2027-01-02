@@ -1,4 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 public class PlayerActionState : IPlayerState
 {
@@ -21,7 +21,7 @@ public class PlayerActionState : IPlayerState
         playerInput.ChangeState += ChangeState;
     }
 
-    public async UniTask Execute()
+    public UniTask Execute()
     {
         playerMove.playerMove();
 
@@ -30,6 +30,7 @@ public class PlayerActionState : IPlayerState
         {
             ChangeState();
         }
+        return UniTask.CompletedTask;
     }
 
     private void ChangeState()

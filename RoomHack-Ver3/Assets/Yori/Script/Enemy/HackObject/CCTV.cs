@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 
@@ -20,19 +20,11 @@ public class CCTV : MonoBehaviour, IHackObject
     List<GameObject> triangles = new List<GameObject>();
 
     [SerializeField]
-    float rayRot = 360;
-    [SerializeField]
-    int rayValue = 36;
-    [SerializeField]
-    float rayLen = 5;
-    [SerializeField]
-    float rayOffset = 0;
-
-    [SerializeField]
     LayerMask targetLm;
     List<Vector2> Items = new List<Vector2>();
     private GameObject viewMeshs;
 
+    [System.NonSerialized]
     public CancellationToken token;
     CancellationTokenSource cts;
 

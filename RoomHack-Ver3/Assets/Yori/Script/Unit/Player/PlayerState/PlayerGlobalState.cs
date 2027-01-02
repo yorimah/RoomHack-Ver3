@@ -17,11 +17,11 @@ public class PlayerGlobalState : IPlayerState
 
     }
 
-    public async UniTask Execute()
+    public UniTask Execute()
     {
         if (playerStateContoller.stateType == PlayerStateType.Die)
         {
-            return;
+            return UniTask.CompletedTask;
         }
         if (GameTimer.Instance.playTime <= 0)
         {
@@ -29,9 +29,10 @@ public class PlayerGlobalState : IPlayerState
             {
                 playerStateContoller.ChangeState(PlayerStateType.Pause);
             }
-            return;
+            return UniTask.CompletedTask;
         }
         playerShot.Shot();
+        return UniTask.CompletedTask;
     }
 
     public void Exit()

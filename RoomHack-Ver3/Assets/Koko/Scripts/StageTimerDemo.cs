@@ -9,8 +9,6 @@ public class StageTimerDemo : MonoBehaviour
     [SerializeField]
     bool isDebug = false;
 
-    float timer = 0;
-
     [Inject]
     ISetTimer setTime;
 

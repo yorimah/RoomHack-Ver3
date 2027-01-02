@@ -30,10 +30,6 @@ public class Door : MonoBehaviour, IDamageable, IHackObject
 
     // 長さ
     private float viewDistance = 1;
-    // 分割数
-    private int segment = 360;
-
-    private float viewerAngle = 360;
 
     [SerializeField]
     LayerMask targetLayerMask;

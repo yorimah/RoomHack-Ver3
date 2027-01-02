@@ -21,6 +21,7 @@ public class Player : MonoBehaviour, IHackObject
     public float nowRam;
     public float ramRecovary;
 
+    [System.NonSerialized]
     public PlayerInput playerInput;
     // ガンデータ
     [SerializeField, Header("銃")]

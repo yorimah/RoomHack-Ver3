@@ -36,8 +36,6 @@ public class ToolManager : MonoBehaviour
     List<bool> handCostList = new List<bool>();
     List<bool> handPlayList = new List<bool>();
 
-    bool isRebootHandStay = false;
-
     GameObject targetObject;
 
     [Inject]

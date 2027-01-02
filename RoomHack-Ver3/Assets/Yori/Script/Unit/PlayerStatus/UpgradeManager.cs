@@ -13,6 +13,7 @@ public class UpgradeManager : MonoBehaviour
     private const string SaveKey = "StageUpgrades";
 
     // ステージごとの強化内容を保持する
+    [System.NonSerialized]
     public Dictionary<string, UpgradeType> stageUpgrades = new();
 
     /// <summary>

@@ -17,7 +17,7 @@ public class BgmManager : MonoBehaviour
 		public static BgmManager Instance {
 				get {
 						if (instance == null) {
-								instance = FindFirstObjectByType<BgmManager> ();
+								instance = FindAnyObjectByType<BgmManager> ();
 
 								if (instance == null) {
 										Debug.LogError (typeof(BgmManager) + "is nothing");
@@ -125,7 +125,7 @@ public class BgmManager : MonoBehaviour
 				}
 
 				//有効なAudioListenerが一つも無い場合は生成する。（大体はMainCameraについてる）
-				if (FindObjectsByType<AudioListener> (FindObjectsInactive.Exclude, FindObjectsSortMode.None).All (o => !o.enabled)) {
+				if (FindObjectsByType<AudioListener> (FindObjectsInactive.Exclude).All (o => !o.enabled)) {
 						this.gameObject.AddComponent<AudioListener> ();
 				}
 		}

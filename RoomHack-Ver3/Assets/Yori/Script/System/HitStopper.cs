@@ -5,8 +5,11 @@ using UnityEngine;
 public class HitStopper : MonoBehaviour
 {
     public static HitStopper Instance { get; private set; }
+    // Prefab/Scene 側の CinemachineVirtualCamera 参照を壊さないため維持（CinemachineCamera へ移行時に更新）
+#pragma warning disable CS0618
     [SerializeField, Header("cinemachine")]
     private Unity.Cinemachine.CinemachineVirtualCamera mainCamera;
+#pragma warning restore CS0618
     private Unity.Cinemachine.CinemachineImpulseSource cinemachineImpulse;
     private Coroutine hitStopCoroutine;
     private bool isHitStopping = false;
