@@ -38,6 +38,12 @@ jobs:
           restore-keys: |
             Library-RoomHack-Ver3-
 
+      - name: Clean stale Unity PID files from cached Library
+        run: |
+          if [ -d "RoomHack-Ver3/Library" ]; then
+            find RoomHack-Ver3/Library -name "*.pid" -delete
+          fi
+
       - name: Run Unity Compile Check (EditMode)
         id: testRunner
         uses: game-ci/unity-test-runner@v4

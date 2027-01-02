@@ -46,6 +46,12 @@ jobs:
           restore-keys: |
             Library-RoomHack-Ver3-${{ matrix.targetPlatform }}-
 
+      - name: Clean stale Unity PID files from cached Library
+        run: |
+          if [ -d "RoomHack-Ver3/Library" ]; then
+            find RoomHack-Ver3/Library -name "*.pid" -delete
+          fi
+
       - name: Build Unity Project (${{ matrix.targetPlatform }})
         uses: game-ci/unity-builder@v4
         env:
