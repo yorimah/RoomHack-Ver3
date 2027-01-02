@@ -1,0 +1,61 @@
+name: Unity Windows Build Check
+
+on:
+  push:
+    branches:
+      - main
+      - Yori
+    paths:
+      - 'RoomHack-Ver3/Assets/**'
+      - 'RoomHack-Ver3/Packages/**'
+      - 'RoomHack-Ver3/ProjectSettings/**'
+      - '.github/workflows/unity-build-check.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: unity-build-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build StandaloneWindows64
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' ||
+      contains(github.event.head_commit.message, '[build]')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Unity Library (StandaloneWindows64)
+        uses: actions/cache@v4
+        with:
+          path: RoomHack-Ver3/Library
+          key: Library-RoomHack-Ver3-StandaloneWindows64-${{ hashFiles('RoomHack-Ver3/Assets/**', 'RoomHack-Ver3/Packages/**', 'RoomHack-Ver3/ProjectSettings/**') }}
+          restore-keys: |
+            Library-RoomHack-Ver3-StandaloneWindows64-
+
+      - name: Build Unity Project (StandaloneWindows64)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: RoomHack-Ver3
+          unityVersion: auto
+          targetPlatform: StandaloneWindows64
+          buildName: RoomHack-Ver3
+          buildsPath: build
+
+      - name: Upload Windows Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoomHack-Ver3-StandaloneWindows64
+          path: build/StandaloneWindows64
+          retention-days: 14
